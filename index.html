@@ -125,11 +125,36 @@
     .btn-light:hover { border-color: var(--orange); }
     .result-meta { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 12px; margin: 4px 2px 10px; gap: 8px; flex-wrap: wrap; }
 
-    /* ── Registration card ── */
-    .reg {
-      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 14px;
-      overflow: hidden; border-left: 5px solid var(--line);
+    /* ── Registration list (expandable rows) ── */
+    .reg-table { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin-bottom: 14px; }
+    .reg-thead, .reg-row {
+      display: grid; align-items: center; gap: 10px; padding: 10px 14px;
+      grid-template-columns: 112px 175px minmax(150px, 1.15fr) minmax(170px, 1.4fr) 58px 96px 66px 50px 22px;
     }
+    .reg-thead { background: #fffaf6; border-bottom: 1px solid var(--line); font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+    .reg-thead .num, .reg-row .c-num, .reg-row .c-fee, .reg-thead .fee { text-align: right; }
+    .reg-thead .ck, .reg-row .c-chk { text-align: center; }
+    .reg-row { cursor: pointer; font-size: 13px; transition: background .12s; }
+    .reg-row:hover { background: #fff8f2; }
+    .reg-row:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px; }
+    .reg-row b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .reg-row small { display: block; color: var(--muted); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .reg-row .c-id b { color: var(--fire-red); font-size: 12px; letter-spacing: .2px; }
+    .reg-row .c-fee { font-weight: 600; white-space: nowrap; }
+    .ck-ok { color: var(--green); font-weight: 800; font-size: 16px; }
+    .ck-bad { color: var(--red); font-weight: 800; font-size: 16px; }
+    .ck-none { color: #cdb9ad; font-size: 16px; }
+    .c-chev { color: var(--muted); transition: transform .2s; text-align: center; }
+    .reg.open .c-chev { transform: rotate(180deg); }
+    .reg-detail { border-top: 1px dashed var(--line); background: #fff; }
+    .detail-bar { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 10px 16px; background: #fffaf6; border-bottom: 1px solid var(--line); }
+    .detail-bar .spacer { flex: 1; }
+    .list-tools { display: flex; gap: 8px; align-items: center; }
+    .reg {
+      border-bottom: 1px solid var(--line); border-left: 4px solid var(--line);
+    }
+    .reg:last-child { border-bottom: 0; }
+    .reg.open { box-shadow: inset 0 0 0 1px rgba(232,85,12,.25); }
     .reg.s-new { border-left-color: var(--blue); }
     .reg.s-prog { border-left-color: var(--amber); }
     .reg.s-ok { border-left-color: var(--green); }
@@ -278,7 +303,10 @@
     .panel-card .sub { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
     .panel-actions { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
     .gtable-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
-    .gtable { min-width: 1380px; }
+    .gtable { min-width: 1820px; table-layout: fixed; }
+    .gtable input, .gtable select, .gtable textarea { font-size: 13px; padding: 7px 8px; }
+    .gtable input[type="number"] { padding-right: 4px; }
+    .legacy-note { font-size: 10.5px; color: #8a5800; background: var(--amber-bg); border-radius: 5px; padding: 3px 6px; margin-top: 3px; line-height: 1.35; }
     .gtable thead th { background: #fffaf6; position: sticky; top: 0; }
     .gtable tbody tr:nth-child(even) { background: #fffcf9; }
     .gtable tr.inactive td { opacity: .55; }
@@ -296,6 +324,17 @@
       .filters .search { grid-column: 1 / -1; }
     }
     @media (max-width: 760px) {
+      .reg-thead { display: none; }
+      .reg-row {
+        grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+        grid-template-areas: "st id pay idc chev" "game game game game game" "who who who fee fee";
+        row-gap: 4px;
+      }
+      .c-status { grid-area: st; } .c-id { grid-area: id; } .c-chk.pay { grid-area: pay; } .c-chk.idc { grid-area: idc; }
+      .c-chev { grid-area: chev; } .c-game { grid-area: game; } .c-who { grid-area: who; } .c-fee { grid-area: fee; align-self: end; }
+      .c-num { display: none; }
+      .reg-row .c-chk::before { font-size: 10px; color: var(--muted); margin-right: 2px; }
+      .reg-row .c-chk.pay::before { content: 'Pay'; } .reg-row .c-chk.idc::before { content: 'ID'; }
       .reg-body { grid-template-columns: 1fr; }
       .reg-info { border-right: 0; border-bottom: 1px solid var(--line); }
       .kv { grid-template-columns: 100px minmax(0, 1fr); }
@@ -382,7 +421,9 @@
           <select id="fAge" aria-label="Age group"><option value="">All ages</option></select>
           <button class="btn-light" id="exportBtn" title="Download the filtered list as CSV">⬇ CSV</button>
         </div>
-        <div class="result-meta"><span id="resultCount"></span><span id="lastUpdated"></span></div>
+        <div class="result-meta"><span id="resultCount"></span>
+          <span class="list-tools"><span id="lastUpdated"></span>
+            <button class="btn-small" id="expandAllBtn">Expand all</button><button class="btn-small" id="collapseAllBtn">Collapse all</button></span></div>
         <div id="regList"><div class="spinner"></div></div>
         <button class="btn-light load-more hidden" id="loadMoreBtn">Show more</button>
       </section>
@@ -410,6 +451,11 @@
           <h3>GAMES &amp; WORKSHOPS</h3>
           <div class="sub">Edit names, categories, formats, age groups, fees and team sizes. Untick <b>Active</b> to hide a game without deleting it. Order here is the order on the form.</div>
           <div class="gtable-wrap"><table class="gtable">
+            <colgroup>
+              <col style="width:40px"><col style="width:58px"><col style="width:230px"><col style="width:170px"><col style="width:130px">
+              <col style="width:250px"><col style="width:100px"><col style="width:104px"><col style="width:104px"><col style="width:68px">
+              <col style="width:68px"><col style="width:180px"><col style="width:270px"><col style="width:48px">
+            </colgroup>
             <thead><tr>
               <th></th><th>Active</th><th>Game name</th><th>Category</th><th>Format</th><th>Age groups</th><th>Gender</th>
               <th>Early fee</th><th>Regular fee</th><th>Min</th><th>Max</th><th>Players label</th><th>Rules / description</th><th></th>
@@ -748,7 +794,28 @@
       </div>`;
     }
 
-    function regCardHtml(r) {
+    const expanded = new Set();
+    const chk = (v) => v === 'Verified' ? '<span class="ck-ok" title="Verified">✓</span>' : v === 'Rejected' ? '<span class="ck-bad" title="Rejected">✗</span>' : '<span class="ck-none" title="Not checked">•</span>';
+
+    function regRowHtml(r) {
+      const sk = statusKey(r);
+      const isTeam = r.type === 'Team';
+      const open = expanded.has(r.regId);
+      const summary = `<div class="reg-row" data-act="toggle" role="button" tabindex="0" aria-expanded="${open}">
+          <span class="c-status"><span class="badge b-${sk}">${STATUS_LABEL[sk]}</span></span>
+          <span class="c-id"><b>${esc(r.regId)}</b><small>${fmtTime(r.timestamp)}</small></span>
+          <span class="c-game"><b>${esc(r.game)}</b><small>${esc(r.ageCategory)} · ${esc(r.gender)} · ${esc(r.category)}</small></span>
+          <span class="c-who"><b>${esc(isTeam ? r.teamName || r.name : r.name)}</b><small>${isTeam ? 'Capt. ' + esc(r.name) + ' · ' : ''}${esc(r.school || '—')}</small></span>
+          <span class="c-num">${r.members.length}</span>
+          <span class="c-fee">${money(r.feePaid)}</span>
+          <span class="c-chk pay">${chk(r.paymentCheck)}</span>
+          <span class="c-chk idc">${chk(r.idCheck)}</span>
+          <span class="c-chev">▾</span>
+        </div>`;
+      return `<article class="reg s-${sk} ${open ? 'open' : ''} ${savingIds.has(r.regId) ? 'saving' : ''}" data-id="${esc(r.regId)}">${summary}${open ? regDetailHtml(r) : ''}</article>`;
+    }
+
+    function regDetailHtml(r) {
       const sk = statusKey(r);
       const isTeam = r.type === 'Team';
       const mx = maxAge(r.ageCategory);
@@ -778,15 +845,13 @@
       const reviewed = r.reviewedBy ? `Last reviewed by <b>${esc(r.reviewedBy)}</b>${r.reviewedAt ? ' · ' + fmtTime(r.reviewedAt) : ''}` : 'Not reviewed yet';
       const allDone = r.paymentCheck === 'Verified' && r.idCheck === 'Verified';
 
-      return `<article class="reg s-${sk} ${savingIds.has(r.regId) ? 'saving' : ''}" data-id="${esc(r.regId)}">
-        <div class="reg-head">
-          <span class="badge b-${sk}">${STATUS_LABEL[sk]}</span>
-          <span class="reg-id">${esc(r.regId)}</span>
-          <span class="reg-time">${fmtTime(r.timestamp)}</span>
-          <span class="spacer"></span>
-          ${isSuper() ? `<button type="button" class="edit-btn" data-act="edit">✎ Edit details</button>` : ''}
+      return `<div class="reg-detail">
+        <div class="detail-bar">
           <span class="badge b-muted">${isTeam ? (r.format === 'Doubles' ? '👥 Doubles' : '👥 Team') : '👤 Individual'}</span>
           <span class="badge ${r.emailSent === 'Yes' ? 'b-ok' : 'b-bad'}" title="Confirmation email">${r.emailSent === 'Yes' ? '✉ Email sent' : '✉ Email not sent'}</span>
+          <span class="badge b-${sk}">${esc(r.verificationStatus || STATUS_LABEL[sk])}</span>
+          <span class="spacer"></span>
+          ${isSuper() ? `<button type="button" class="edit-btn" data-act="edit">✎ Edit details</button>` : ''}
         </div>
         <div class="reg-body">
           <div class="reg-info">
@@ -827,7 +892,7 @@
           <div class="section-title">${isTeam ? 'Squad & ID documents' : 'ID document'}</div>
           <div class="player-grid">${players}</div>
         </div>
-      </article>`;
+      </div>`;
     }
 
     let lbGroups = {};
@@ -839,7 +904,10 @@
         $('loadMoreBtn').classList.add('hidden');
         return;
       }
-      list.innerHTML = filtered.slice(0, shown).map(regCardHtml).join('');
+      list.innerHTML = `<div class="reg-table" role="list">
+          <div class="reg-thead"><span>Status</span><span>Registration</span><span>Game</span><span>Participant / Team</span><span class="num">Players</span><span class="fee">Fee</span><span class="ck">Payment</span><span class="ck">ID</span><span></span></div>
+          ${filtered.slice(0, shown).map(regRowHtml).join('')}
+        </div>`;
       $('loadMoreBtn').classList.toggle('hidden', shown >= filtered.length);
       $('loadMoreBtn').textContent = `Show more (${filtered.length - shown} remaining)`;
     }
@@ -852,7 +920,7 @@
       const notesEl = el.querySelector('[data-notes]');
       const keepNotes = dirtyNotes.has(regId) && notesEl ? notesEl.value : null;
       const tmp = document.createElement('div');
-      tmp.innerHTML = regCardHtml(r);
+      tmp.innerHTML = regRowHtml(r);
       el.replaceWith(tmp.firstElementChild);
       if (keepNotes !== null) {
         const n = document.querySelector(`.reg[data-id="${CSS.escape(regId)}"] [data-notes]`);
@@ -871,6 +939,14 @@
       const regId = card.dataset.id;
       const r = regs.find(x => x.regId === regId);
       const act = btn.dataset.act;
+      if (act === 'toggle') {
+        if (expanded.has(regId)) {
+          if (dirtyNotes.has(regId) && !confirm('This registration has an unsaved note. Collapse and discard it?')) return;
+          expanded.delete(regId); dirtyNotes.delete(regId);
+        } else expanded.add(regId);
+        rerenderCard(regId);
+        return;
+      }
       if (act === 'paymentCheck' || act === 'idCheck') {
         const next = r[act] === btn.dataset.val ? '' : btn.dataset.val; // click again to undo
         const changes = { [act]: next };
@@ -886,6 +962,15 @@
       } else if (act === 'saveNotes') {
         update(regId, { notes: card.querySelector('[data-notes]').value }, 'Note saved');
       }
+    });
+
+    $('regList').addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.reg-row')) { e.preventDefault(); e.target.click(); }
+    });
+    $('expandAllBtn').addEventListener('click', () => { filtered.slice(0, shown).forEach(r => expanded.add(r.regId)); renderList(); });
+    $('collapseAllBtn').addEventListener('click', () => {
+      if (dirtyNotes.size && !confirm('Discard unsaved notes?')) return;
+      expanded.clear(); dirtyNotes.clear(); renderList();
     });
 
     $('regList').addEventListener('input', (e) => {
@@ -1111,20 +1196,21 @@
         const ages = ageSet(g.ageCategory);
         const fixed = g.format === 'Individual' || g.format === 'Doubles';
         const count = regs.filter(r => r.game === (g.origName || g.name)).length;
+        const legacyHidden = /^hidden$/i.test(String(g.name).trim());
         return `<tr data-i="${i}" class="${g.active ? '' : 'inactive'}">
           <td><div class="order-btns"><button type="button" data-g="up" ${i === 0 ? 'disabled' : ''} title="Move up">▲</button><button type="button" data-g="down" ${i === gamesDraft.length - 1 ? 'disabled' : ''} title="Move down">▼</button></div></td>
-          <td style="text-align:center;padding-top:10px"><input type="checkbox" data-f="active" ${g.active ? 'checked' : ''} style="width:auto"></td>
-          <td style="min-width:190px"><input data-f="name" value="${esc(g.name)}">${g.origName && g.origName !== g.name ? `<div class="hint" style="font-size:10.5px;color:var(--muted)">was: ${esc(g.origName)}</div>` : ''}${count ? `<div style="font-size:10.5px;color:var(--muted)">${count} registration${count > 1 ? 's' : ''}</div>` : ''}</td>
-          <td style="min-width:140px"><input data-f="category" list="categoryList" value="${esc(g.category)}"></td>
-          <td style="min-width:110px"><select data-f="format">${FORMATS.map(f => `<option ${f === g.format ? 'selected' : ''}>${f}</option>`).join('')}</select></td>
+          <td style="text-align:center;padding-top:10px"><input type="checkbox" data-f="active" ${g.active ? 'checked' : ''} ${legacyHidden ? 'disabled title="Always hidden while it is named Hidden"' : ''} style="width:auto"></td>
+          <td><input data-f="name" value="${esc(g.name)}">${g.origName && g.origName !== g.name ? `<div class="hint" style="font-size:10.5px;color:var(--muted)">was: ${esc(g.origName)}</div>` : ''}${count ? `<div style="font-size:10.5px;color:var(--muted)">${count} registration${count > 1 ? 's' : ''}</div>` : ''}${legacyHidden ? `<div class="legacy-note">Hidden because it is named "Hidden". Rename it (e.g. back to Mafia) to manage it with Active.</div>` : ''}</td>
+          <td><input data-f="category" list="categoryList" value="${esc(g.category)}"></td>
+          <td><select data-f="format">${FORMATS.map(f => `<option ${f === g.format ? 'selected' : ''}>${f}</option>`).join('')}</select></td>
           <td><div class="ages">${AGE_OPTS.map(a => `<label><input type="checkbox" data-age="${a}" ${ages.includes(a.toUpperCase()) || ages.includes(a) ? 'checked' : ''}>${a === 'Open Category' ? 'Open' : a}</label>`).join('')}</div></td>
-          <td style="min-width:90px"><select data-f="gender">${['Both', 'Boys', 'Girls'].map(x => `<option ${x === g.gender ? 'selected' : ''}>${x}</option>`).join('')}</select></td>
-          <td style="width:90px"><input data-f="earlyFee" type="number" min="0" step="50" value="${esc(g.earlyFee)}"></td>
-          <td style="width:90px"><input data-f="regularFee" type="number" min="0" step="50" value="${esc(g.regularFee)}"></td>
-          <td style="width:62px"><input data-f="minPlayers" type="number" min="1" max="30" value="${esc(g.minPlayers)}" ${fixed ? 'disabled' : ''}></td>
-          <td style="width:62px"><input data-f="maxPlayers" type="number" min="1" max="30" value="${esc(g.maxPlayers)}" ${fixed ? 'disabled' : ''}></td>
-          <td style="min-width:130px"><input data-f="players" value="${esc(g.players)}" placeholder="e.g. 5 players + 2 extra"></td>
-          <td style="min-width:220px"><textarea data-f="rules">${esc(g.rules)}</textarea></td>
+          <td><select data-f="gender">${['Both', 'Boys', 'Girls'].map(x => `<option ${x === g.gender ? 'selected' : ''}>${x}</option>`).join('')}</select></td>
+          <td><input data-f="earlyFee" type="number" min="0" step="50" value="${esc(g.earlyFee)}"></td>
+          <td><input data-f="regularFee" type="number" min="0" step="50" value="${esc(g.regularFee)}"></td>
+          <td><input data-f="minPlayers" type="number" min="1" max="30" value="${esc(g.minPlayers)}" ${fixed ? 'disabled' : ''}></td>
+          <td><input data-f="maxPlayers" type="number" min="1" max="30" value="${esc(g.maxPlayers)}" ${fixed ? 'disabled' : ''}></td>
+          <td><input data-f="players" value="${esc(g.players)}" placeholder="e.g. 5 players + 2 extra"></td>
+          <td><textarea data-f="rules">${esc(g.rules)}</textarea></td>
           <td><button type="button" class="icon-btn" data-g="del" title="Delete game">🗑</button></td>
         </tr>`;
       }).join('');
@@ -1143,6 +1229,12 @@
         g.active = e.target.checked; tr.classList.toggle('inactive', !g.active);
       } else if (f) {
         g[f] = e.target.type === 'number' ? (e.target.value === '' ? '' : Number(e.target.value)) : e.target.value;
+        if (f === 'name' && /^hidden$/i.test(String(g.origName)) !== /^hidden$/i.test(String(g.name).trim())) {
+          // re-render so the Active checkbox / note reflect the new name, then restore focus
+          const pos = e.target.selectionStart; renderGames();
+          const inp = $('gamesBody').querySelector(`tr[data-i="${tr.dataset.i}"] [data-f="name"]`); inp.focus(); inp.setSelectionRange(pos, pos);
+          $('gamesBody').querySelector(`tr[data-i="${tr.dataset.i}"]`).classList.add('changed');
+        }
         if (f === 'format') {
           if (g.format === 'Individual') { g.minPlayers = 1; g.maxPlayers = 1; }
           if (g.format === 'Doubles') { g.minPlayers = 2; g.maxPlayers = 2; }
