@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>TLH Sports Fest 2027 — Management</title>
+  <link rel="icon" href="assets/favicon.ico" sizes="any">
+  <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --fire-red: #A30B0B;
+      --orange: #E8550C;
+      --amber: #FFB020;
+      --ink: #140A06;
+      --text: #2A1710;
+      --muted: #7d665b;
+      --bg: #F6EFE9;
+      --card: #FFFFFF;
+      --line: #E8D9CF;
+      --green: #1E7B34;
+      --green-bg: #E6F4EA;
+      --red: #B3261E;
+      --red-bg: #FCE8E6;
+      --amber-bg: #FFF4D9;
+      --blue: #1D4E89;
+      --blue-bg: #E3EEFA;
+      --radius: 12px;
+      --font-head: 'Bebas Neue', 'Anton', sans-serif;
+      --font-body: 'Poppins', system-ui, sans-serif;
+    }
+    html, body { background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 14px; }
+    button { font-family: inherit; cursor: pointer; }
+    input, select, textarea { font-family: inherit; font-size: 14px; color: var(--text); }
+    a { color: var(--blue); }
+    .hidden { display: none !important; }
+
+    /* ── Login ── */
+    #loginView {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px;
+      background: radial-gradient(circle at 30% 20%, #3a140a 0%, var(--ink) 60%);
+    }
+    .login-card {
+      width: 100%; max-width: 380px; background: var(--card); border-radius: 16px; overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+    }
+    .login-top {
+      background: linear-gradient(135deg, var(--fire-red), var(--orange) 70%, var(--amber));
+      padding: 24px 20px 18px; text-align: center; color: #fff;
+    }
+    .login-top img { height: 74px; width: auto; filter: drop-shadow(0 4px 8px rgba(0,0,0,.3)); }
+    .login-top h1 { font-family: var(--font-head); font-size: 30px; letter-spacing: 2px; margin-top: 6px; }
+    .login-top p { font-size: 12px; opacity: .92; }
+    .login-body { padding: 22px 22px 24px; display: grid; gap: 14px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; }
+    .field input {
+      width: 100%; padding: 11px 12px; border: 1.5px solid var(--line); border-radius: 8px; background: #fffdfb;
+    }
+    .field input:focus, .filters input:focus, .filters select:focus, textarea:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px rgba(232,85,12,.15); }
+    .btn-primary {
+      padding: 12px; border: 0; border-radius: 8px; color: #fff; font-weight: 600; font-size: 15px;
+      background: linear-gradient(135deg, var(--fire-red), var(--orange));
+    }
+    .btn-primary:disabled { opacity: .6; cursor: wait; }
+    .login-error { color: var(--red); font-size: 13px; min-height: 18px; }
+
+    /* ── App shell ── */
+    .topbar {
+      position: sticky; top: 0; z-index: 20; background: var(--ink); color: #fff;
+      display: flex; align-items: center; gap: 12px; padding: 10px 16px; box-shadow: 0 2px 10px rgba(0,0,0,.25);
+    }
+    .topbar img { height: 36px; width: auto; }
+    .brand { font-family: var(--font-head); font-size: 22px; letter-spacing: 1.5px; line-height: 1; }
+    .brand small { display: block; font-family: var(--font-body); font-size: 10px; letter-spacing: 2px; color: var(--amber); }
+    .topbar .spacer { flex: 1; }
+    .user-chip { font-size: 12px; text-align: right; line-height: 1.3; }
+    .user-chip b { display: block; font-size: 13px; }
+    .btn-ghost {
+      background: rgba(255,255,255,.08); color: #fff; border: 1px solid rgba(255,255,255,.2);
+      border-radius: 8px; padding: 7px 12px; font-size: 13px;
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,.16); }
+
+    .container { max-width: 1240px; margin: 0 auto; padding: 16px; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+    .tab {
+      border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 999px;
+      padding: 7px 16px; font-weight: 600; font-size: 13px;
+    }
+    .tab.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .stat {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px;
+      text-align: left; transition: border-color .15s, transform .15s;
+    }
+    button.stat:hover { border-color: var(--orange); transform: translateY(-1px); }
+    .stat.on { border-color: var(--orange); box-shadow: 0 0 0 2px rgba(232,85,12,.18); }
+    .stat .k { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+    .stat .v { font-family: var(--font-head); font-size: 30px; letter-spacing: 1px; line-height: 1.1; margin-top: 2px; }
+    .stat.new .v { color: var(--blue); }
+    .stat.prog .v { color: #9a6200; }
+    .stat.ok .v { color: var(--green); }
+    .stat.bad .v { color: var(--red); }
+    .stat.money .v { font-size: 24px; }
+
+    .filters {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px;
+      display: grid; grid-template-columns: 2fr repeat(5, minmax(0, 1fr)) auto; gap: 8px; align-items: center; margin-bottom: 10px;
+    }
+    .filters input, .filters select {
+      width: 100%; padding: 9px 10px; border: 1.5px solid var(--line); border-radius: 8px; background: #fffdfb; min-width: 0;
+    }
+    .btn-light {
+      border: 1.5px solid var(--line); background: #fff; color: var(--text); border-radius: 8px; padding: 9px 12px;
+      font-weight: 600; font-size: 13px; white-space: nowrap;
+    }
+    .btn-light:hover { border-color: var(--orange); }
+    .result-meta { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 12px; margin: 4px 2px 10px; gap: 8px; flex-wrap: wrap; }
+
+    /* ── Registration card ── */
+    .reg {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 14px;
+      overflow: hidden; border-left: 5px solid var(--line);
+    }
+    .reg.s-new { border-left-color: var(--blue); }
+    .reg.s-prog { border-left-color: var(--amber); }
+    .reg.s-ok { border-left-color: var(--green); }
+    .reg.s-bad { border-left-color: var(--red); }
+    .reg-head {
+      display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 12px 16px;
+      border-bottom: 1px solid var(--line); background: #fffaf6;
+    }
+    .reg-id { font-weight: 700; font-size: 13px; letter-spacing: .3px; color: var(--fire-red); }
+    .reg-time { color: var(--muted); font-size: 12px; }
+    .reg-head .spacer { flex: 1; }
+    .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; letter-spacing: .3px; white-space: nowrap; }
+    .b-new { background: var(--blue-bg); color: var(--blue); }
+    .b-prog { background: var(--amber-bg); color: #8a5800; }
+    .b-ok { background: var(--green-bg); color: var(--green); }
+    .b-bad { background: var(--red-bg); color: var(--red); }
+    .b-muted { background: #f1e9e3; color: var(--muted); }
+
+    .reg-body { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+    .reg-info { padding: 14px 16px; border-right: 1px solid var(--line); }
+    .reg-game { font-family: var(--font-head); font-size: 26px; letter-spacing: 1px; line-height: 1.05; }
+    .chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 12px; }
+    .chip { font-size: 11px; background: #f6ede7; border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; font-weight: 500; }
+    .kv { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 5px 10px; font-size: 13px; }
+    .kv dt { color: var(--muted); font-weight: 500; }
+    .kv dd { font-weight: 500; word-break: break-word; }
+    .kv dd a { text-decoration: none; }
+    .kv dd a:hover { text-decoration: underline; }
+
+    .players { padding: 0 16px 14px; }
+    .section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); margin: 14px 0 8px; display: flex; align-items: center; gap: 8px; }
+    .section-title::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+    .player-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+    .player { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fffdfb; }
+    .player .meta { padding: 8px 10px; font-size: 12px; line-height: 1.45; }
+    .player .meta b { font-size: 13px; display: block; }
+    .player .role { color: var(--muted); font-size: 11px; }
+    .age-warn { color: var(--red); font-weight: 700; }
+
+    .thumb {
+      display: block; width: 100%; aspect-ratio: 4 / 3; background: #efe5de; border: 0; padding: 0; position: relative; overflow: hidden;
+    }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .2s; }
+    .thumb:hover img { transform: scale(1.04); }
+    .thumb .noimg {
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 12px; color: var(--muted); gap: 4px; text-align: center; padding: 8px;
+    }
+    .thumb .zoom-hint {
+      position: absolute; right: 6px; bottom: 6px; background: rgba(20,10,6,.72); color: #fff; font-size: 10px;
+      padding: 2px 7px; border-radius: 999px;
+    }
+
+    .reg-review { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .pay-thumb { border-radius: 10px; border: 1px solid var(--line); aspect-ratio: 3 / 4; max-height: 340px; }
+    .pay-thumb img { object-fit: contain; background: #fff; }
+    .check-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .check-row .lbl { font-weight: 600; font-size: 13px; min-width: 72px; }
+    .seg { display: inline-flex; border: 1.5px solid var(--line); border-radius: 8px; overflow: hidden; }
+    .seg button { border: 0; background: #fff; padding: 7px 12px; font-size: 12px; font-weight: 600; color: var(--text); }
+    .seg button + button { border-left: 1.5px solid var(--line); }
+    .seg button.v.on { background: var(--green); color: #fff; }
+    .seg button.r.on { background: var(--red); color: #fff; }
+    .seg button:disabled { opacity: .55; cursor: not-allowed; }
+    .seg button:not(:disabled):not(.on):hover { background: #fbf3ee; }
+    .approve-btn {
+      border: 0; border-radius: 8px; padding: 10px; font-weight: 700; font-size: 13px; color: #fff;
+      background: linear-gradient(135deg, #1E7B34, #2e9e4b);
+    }
+    .approve-btn:disabled { opacity: .5; cursor: not-allowed; }
+    textarea.notes {
+      width: 100%; min-height: 64px; resize: vertical; border: 1.5px solid var(--line); border-radius: 8px; padding: 8px 10px; background: #fffdfb;
+    }
+    .notes-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; }
+    .reviewed { font-size: 11px; color: var(--muted); }
+    .btn-small { border: 1.5px solid var(--line); background: #fff; border-radius: 7px; padding: 5px 12px; font-size: 12px; font-weight: 600; }
+    .btn-small:disabled { opacity: .5; cursor: default; }
+    .saving { opacity: .6; pointer-events: none; }
+
+    .empty { text-align: center; padding: 50px 16px; color: var(--muted); background: var(--card); border: 1px dashed var(--line); border-radius: var(--radius); }
+    .load-more { display: block; margin: 6px auto 30px; }
+
+    /* ── Logs ── */
+    .table-wrap { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow-x: auto; }
+    table.logs { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.logs th { text-align: left; background: #fffaf6; padding: 9px 12px; border-bottom: 1px solid var(--line); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); white-space: nowrap; }
+    table.logs td { padding: 8px 12px; border-bottom: 1px solid #f2e8e1; vertical-align: top; }
+    table.logs td.nowrap { white-space: nowrap; }
+    .arrow { color: var(--muted); margin: 0 4px; }
+
+    /* ── Lightbox ── */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 100; background: rgba(10,5,3,.92); display: flex; flex-direction: column;
+    }
+    .lb-bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; color: #fff; flex-wrap: wrap; }
+    .lb-title { font-size: 13px; font-weight: 600; flex: 1; min-width: 160px; }
+    .lb-title small { display: block; font-weight: 400; opacity: .75; font-size: 11px; }
+    .lb-stage { flex: 1; display: flex; align-items: center; justify-content: center; overflow: auto; padding: 10px; position: relative; }
+    .lb-stage img { max-width: 100%; max-height: 100%; transition: transform .2s; background: #fff; border-radius: 4px; }
+    .lb-nav {
+      position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,.12); color: #fff; border: 0;
+      width: 44px; height: 64px; font-size: 26px; border-radius: 8px;
+    }
+    .lb-nav:hover { background: rgba(255,255,255,.24); }
+    .lb-prev { left: 10px; } .lb-next { right: 10px; }
+
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translate(-50%, 20px); opacity: 0; z-index: 200;
+      background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 13px; transition: all .25s; pointer-events: none;
+      max-width: calc(100% - 32px);
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast.err { background: var(--red); }
+    .spinner { width: 28px; height: 28px; border: 3px solid var(--line); border-top-color: var(--orange); border-radius: 50%; animation: spin .8s linear infinite; margin: 40px auto; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 980px) {
+      .filters { grid-template-columns: 1fr 1fr 1fr; }
+      .filters .search { grid-column: 1 / -1; }
+    }
+    @media (max-width: 760px) {
+      .reg-body { grid-template-columns: 1fr; }
+      .reg-info { border-right: 0; border-bottom: 1px solid var(--line); }
+      .kv { grid-template-columns: 100px minmax(0, 1fr); }
+      .filters { grid-template-columns: 1fr 1fr; }
+      .brand { font-size: 17px; }
+      .brand small { font-size: 8.5px; letter-spacing: 1.2px; }
+      .topbar { gap: 8px; padding: 8px 12px; }
+      .topbar .btn-ghost { padding: 6px 10px; font-size: 12px; white-space: nowrap; }
+      .lbl-txt { display: none; }
+      .topbar img { height: 30px; }
+      .user-chip { display: none; }
+      .pay-thumb { max-height: 280px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═════════ Login ═════════ -->
+  <div id="loginView" class="hidden">
+    <form class="login-card" id="loginForm" autocomplete="on">
+      <div class="login-top">
+        <picture>
+          <source srcset="assets/logo-640.webp" type="image/webp">
+          <img src="assets/logo-320.png" alt="TLH Sports Fest logo" width="320" height="296">
+        </picture>
+        <h1>MANAGEMENT</h1>
+        <p>TLH Sports Fest 2027 — Registration Review</p>
+      </div>
+      <div class="login-body">
+        <div class="field">
+          <label for="loginUser">Username</label>
+          <input id="loginUser" name="username" autocomplete="username" required autocapitalize="off" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="loginPass">Password</label>
+          <input id="loginPass" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <div class="login-error" id="loginError" role="alert"></div>
+        <button class="btn-primary" id="loginBtn" type="submit">Sign in</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ═════════ App ═════════ -->
+  <div id="appView" class="hidden">
+    <header class="topbar">
+      <picture>
+        <source srcset="assets/logo-640.webp" type="image/webp">
+        <img src="assets/logo-320.png" alt="" width="320" height="296">
+      </picture>
+      <div class="brand">TLH SPORTS FEST 2027<small>MANAGEMENT DASHBOARD</small></div>
+      <div class="spacer"></div>
+      <div class="user-chip"><b id="userName">—</b><span id="userRole">—</span></div>
+      <button class="btn-ghost" id="refreshBtn" title="Reload registrations" aria-label="Refresh">⟳<span class="lbl-txt"> Refresh</span></button>
+      <button class="btn-ghost" id="logoutBtn">Sign out</button>
+    </header>
+
+    <main class="container">
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="regs" role="tab">Registrations</button>
+        <button class="tab hidden" data-tab="logs" id="logsTabBtn" role="tab">Activity Log</button>
+      </nav>
+
+      <section id="regsPanel">
+        <div class="stats" id="stats"></div>
+
+        <div class="filters">
+          <input class="search" id="fSearch" type="search" placeholder="Search name, Reg ID, team, school, phone, CNIC…">
+          <select id="fStatus" aria-label="Status">
+            <option value="">All statuses</option>
+            <option value="new">New (unreviewed)</option>
+            <option value="prog">In progress</option>
+            <option value="ok">Verified</option>
+            <option value="bad">Rejected</option>
+          </select>
+          <select id="fType" aria-label="Type">
+            <option value="">Individual & Team</option>
+            <option value="Individual">Individual</option>
+            <option value="Team">Team / Doubles</option>
+          </select>
+          <select id="fCategory" aria-label="Category"><option value="">All categories</option></select>
+          <select id="fGame" aria-label="Game"><option value="">All games</option></select>
+          <select id="fAge" aria-label="Age group"><option value="">All ages</option></select>
+          <button class="btn-light" id="exportBtn" title="Download the filtered list as CSV">⬇ CSV</button>
+        </div>
+        <div class="result-meta"><span id="resultCount"></span><span id="lastUpdated"></span></div>
+        <div id="regList"><div class="spinner"></div></div>
+        <button class="btn-light load-more hidden" id="loadMoreBtn">Show more</button>
+      </section>
+
+      <section id="logsPanel" class="hidden">
+        <div class="result-meta"><span>Most recent 300 actions</span><button class="btn-light" id="logsRefresh">⟳ Reload</button></div>
+        <div class="table-wrap"><table class="logs"><thead><tr>
+          <th>Time</th><th>User</th><th>Action</th><th>Reg ID</th><th>Field</th><th>Change</th><th>Details</th>
+        </tr></thead><tbody id="logsBody"></tbody></table></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ═════════ Lightbox ═════════ -->
+  <div class="lightbox hidden" id="lightbox" role="dialog" aria-modal="true" aria-label="Document preview">
+    <div class="lb-bar">
+      <div class="lb-title" id="lbTitle"></div>
+      <button class="btn-ghost" id="lbRotate" title="Rotate (R)">↻ Rotate</button>
+      <button class="btn-ghost" id="lbZoom" title="Zoom (Z)">🔍 Zoom</button>
+      <a class="btn-ghost" id="lbOpen" target="_blank" rel="noopener" style="text-decoration:none">Open in Drive ↗</a>
+      <button class="btn-ghost" id="lbClose" title="Close (Esc)">✕</button>
+    </div>
+    <div class="lb-stage" id="lbStage">
+      <button class="lb-nav lb-prev" id="lbPrev" aria-label="Previous">‹</button>
+      <img id="lbImg" alt="">
+      <button class="lb-nav lb-next" id="lbNext" aria-label="Next">›</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // ============================================================
+    // TLH Sports Fest 2027 — Management Dashboard
+    // Backend: same Apps Script web app as the public registration form
+    // ============================================================
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzNt73Jkh8oDNGHJw4QVbDCz188VZW8rbAzGu7gvVUDFqOclwoq1cQB7QG2RfHVWGaq/exec';
+    const SESSION_KEY = 'tlh_mgmt_session';
+    const PAGE_SIZE = 30;
+    const AUTO_REFRESH_MS = 3 * 60 * 1000;
+
+    let session = null;        // { token, user, exp }
+    let regs = [];             // all registrations from the server
+    let filtered = [];
+    let shown = PAGE_SIZE;
+    let lastLoadedAt = null;
+    const dirtyNotes = new Set();
+    const savingIds = new Set();
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (v) => String(v === undefined || v === null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+    // ── Storage (best-effort) ──
+    function saveSession(s) { try { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch (e) {} }
+    function loadSession() { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) { return null; } }
+    function clearSession() { try { localStorage.removeItem(SESSION_KEY); } catch (e) {} }
+
+    // ── API ──
+    async function api(action, body = {}) {
+      const payload = Object.assign({ action }, body);
+      if (session && action !== 'adminLogin') payload.token = session.token;
+      let res;
+      try {
+        res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+      } catch (e) {
+        throw new Error('Network problem — check your connection and try again.');
+      }
+      let json;
+      try { json = await res.json(); } catch (e) { throw new Error('Unexpected server response (' + res.status + ').'); }
+      if (json.authError) {
+        signOutLocal('Your session has expired. Please sign in again.');
+        throw Object.assign(new Error(json.error), { handled: true });
+      }
+      if (!json.success) throw new Error(json.error || 'Request failed');
+      return json;
+    }
+
+    function toast(msg, isErr) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.className = 'toast show' + (isErr ? ' err' : '');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => { t.className = 'toast' + (isErr ? ' err' : ''); }, isErr ? 4500 : 2600);
+    }
+
+    // ── Auth ──
+    $('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = $('loginBtn');
+      $('loginError').textContent = '';
+      btn.disabled = true; btn.textContent = 'Signing in…';
+      try {
+        const r = await api('adminLogin', { username: $('loginUser').value.trim(), password: $('loginPass').value });
+        session = { token: r.token, user: r.user, exp: Date.now() + (r.expiresInSeconds || 21600) * 1000 };
+        saveSession(session);
+        $('loginPass').value = '';
+        enterApp();
+      } catch (err) {
+        $('loginError').textContent = err.message;
+      } finally {
+        btn.disabled = false; btn.textContent = 'Sign in';
+      }
+    });
+
+    $('logoutBtn').addEventListener('click', async () => {
+      try { await api('adminLogout'); } catch (e) {}
+      signOutLocal();
+    });
+
+    function signOutLocal(message) {
+      session = null; regs = [];
+      clearSession();
+      $('appView').classList.add('hidden');
+      $('loginView').classList.remove('hidden');
+      $('loginError').textContent = message || '';
+      setTimeout(() => $('loginUser').focus(), 50);
+    }
+
+    function enterApp() {
+      $('loginView').classList.add('hidden');
+      $('appView').classList.remove('hidden');
+      $('userName').textContent = session.user.name;
+      $('userRole').textContent = session.user.role + ' · @' + session.user.username;
+      $('logsTabBtn').classList.toggle('hidden', session.user.role !== 'Admin');
+      switchTab('regs');
+      loadData();
+    }
+
+    const canEdit = () => session && session.user.role !== 'Viewer';
+
+    // ── Data ──
+    async function loadData(quiet) {
+      if (!quiet) $('regList').innerHTML = '<div class="spinner"></div>';
+      $('refreshBtn').disabled = true;
+      try {
+        const r = await api('adminData');
+        session.user = r.user; saveSession(session);
+        $('userName').textContent = r.user.name;
+        $('userRole').textContent = r.user.role + ' · @' + r.user.username;
+        $('logsTabBtn').classList.toggle('hidden', r.user.role !== 'Admin');
+        regs = r.registrations || [];
+        lastLoadedAt = new Date();
+        buildFilterOptions();
+        applyFilters(true);
+      } catch (err) {
+        if (!err.handled) {
+          if (!quiet) $('regList').innerHTML = `<div class="empty">⚠️ ${esc(err.message)}<br><br><button class="btn-light" onclick="loadData()">Try again</button></div>`;
+          else toast(err.message, true);
+        }
+      } finally {
+        $('refreshBtn').disabled = false;
+      }
+    }
+
+    $('refreshBtn').addEventListener('click', () => {
+      if (dirtyNotes.size && !confirm('You have unsaved notes. Refresh anyway?')) return;
+      dirtyNotes.clear();
+      loadData();
+    });
+
+    setInterval(() => {
+      if (!session || document.hidden || dirtyNotes.size || savingIds.size) return;
+      if ($('regsPanel').classList.contains('hidden')) return;
+      loadData(true);
+    }, AUTO_REFRESH_MS);
+
+    setInterval(() => {
+      if (!lastLoadedAt) return;
+      const mins = Math.round((Date.now() - lastLoadedAt) / 60000);
+      $('lastUpdated').textContent = 'Updated ' + (mins < 1 ? 'just now' : mins + ' min ago');
+    }, 15000);
+
+    // ── Helpers ──
+    function statusKey(r) {
+      if (r.paymentCheck === 'Rejected' || r.idCheck === 'Rejected') return 'bad';
+      if (r.paymentCheck === 'Verified' && r.idCheck === 'Verified') return 'ok';
+      if (r.paymentCheck || r.idCheck) return 'prog';
+      return 'new';
+    }
+    const STATUS_LABEL = { new: 'NEW', prog: 'IN PROGRESS', ok: 'VERIFIED', bad: 'REJECTED' };
+
+    function driveId(url) {
+      const s = String(url || '');
+      const m = s.match(/\/d\/([a-zA-Z0-9_-]{20,})/) || s.match(/[?&]id=([a-zA-Z0-9_-]{20,})/);
+      return m ? m[1] : '';
+    }
+    const thumbUrl = (url, w) => { const id = driveId(url); return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w${w}` : ''; };
+
+    function ageFrom(dob) {
+      const s = String(dob || '').trim();
+      if (!s) return null;
+      if (/^\d{1,2}$/.test(s)) return Number(s);
+      let d, m;
+      if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) d = new Date(+m[1], +m[2] - 1, +m[3]);
+      else if ((m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/))) d = new Date(+m[3], +m[2] - 1, +m[1]);
+      else d = new Date(s);
+      if (isNaN(d)) return null;
+      const t = new Date();
+      let a = t.getFullYear() - d.getFullYear();
+      if (t.getMonth() < d.getMonth() || (t.getMonth() === d.getMonth() && t.getDate() < d.getDate())) a--;
+      return a;
+    }
+    function maxAge(cat) {
+      const s = String(cat || '').toUpperCase();
+      return s === 'U15' ? 15 : s === 'U17' ? 17 : (s === 'U19' || s.indexOf('OPEN') === 0) ? 19 : null;
+    }
+    const fmtTime = (iso) => {
+      const d = new Date(iso);
+      return isNaN(d) ? esc(iso) : d.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true });
+    };
+    const money = (n) => 'Rs. ' + Number(n || 0).toLocaleString('en-PK');
+    function waLink(phone) {
+      const d = String(phone || '').replace(/[^0-9]/g, '');
+      if (!d) return '';
+      const intl = d.startsWith('92') ? d : d.startsWith('0') ? '92' + d.slice(1) : d;
+      return `https://wa.me/${intl}`;
+    }
+
+    // ── Filters & stats ──
+    function buildFilterOptions() {
+      const fill = (sel, values, label) => {
+        const cur = sel.value;
+        sel.innerHTML = `<option value="">${label}</option>` + values.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+        if (values.includes(cur)) sel.value = cur;
+      };
+      const uniq = (k) => [...new Set(regs.map(r => r[k]).filter(Boolean))].sort();
+      fill($('fCategory'), uniq('category'), 'All categories');
+      fill($('fGame'), uniq('game'), 'All games');
+      fill($('fAge'), uniq('ageCategory'), 'All ages');
+    }
+
+    function applyFilters(resetPage) {
+      const q = $('fSearch').value.trim().toLowerCase();
+      const qDigits = q.replace(/[^0-9]/g, '');
+      const st = $('fStatus').value, ty = $('fType').value, cat = $('fCategory').value, gm = $('fGame').value, ag = $('fAge').value;
+      filtered = regs.filter(r => {
+        if (st && statusKey(r) !== st) return false;
+        if (ty && r.type !== ty) return false;
+        if (cat && r.category !== cat) return false;
+        if (gm && r.game !== gm) return false;
+        if (ag && r.ageCategory !== ag) return false;
+        if (q) {
+          const hay = [r.regId, r.name, r.teamName, r.school, r.email, r.phone, r.cnic, r.game, r.chaperone, r.notes]
+            .concat(r.members.map(m => m.name + ' ' + m.cnic)).join(' ').toLowerCase();
+          if (!hay.includes(q)) {
+            if (!qDigits || qDigits.length < 4) return false;
+            const digitHay = [r.phone, r.cnic].concat(r.members.map(m => m.cnic)).join(' ').replace(/[^0-9 ]/g, '');
+            if (!digitHay.includes(qDigits)) return false;
+          }
+        }
+        return true;
+      });
+      if (resetPage) shown = PAGE_SIZE;
+      renderStats();
+      renderList();
+    }
+    ['fSearch', 'fStatus', 'fType', 'fCategory', 'fGame', 'fAge'].forEach(id => {
+      $(id).addEventListener(id === 'fSearch' ? 'input' : 'change', () => { syncStatButtons(); applyFilters(true); });
+    });
+
+    function renderStats() {
+      const count = (k) => regs.filter(r => statusKey(r) === k).length;
+      const collected = regs.filter(r => r.paymentCheck === 'Verified').reduce((s, r) => s + r.feePaid, 0);
+      const pending = regs.filter(r => !r.paymentCheck).reduce((s, r) => s + r.feePaid, 0);
+      const players = regs.reduce((s, r) => s + (r.squadCount || r.members.length || 1), 0);
+      $('stats').innerHTML = `
+        <button class="stat" data-status="">  <div class="k">Registrations</div><div class="v">${regs.length}</div></button>
+        <button class="stat new" data-status="new"><div class="k">New</div><div class="v">${count('new')}</div></button>
+        <button class="stat prog" data-status="prog"><div class="k">In progress</div><div class="v">${count('prog')}</div></button>
+        <button class="stat ok" data-status="ok"><div class="k">Verified</div><div class="v">${count('ok')}</div></button>
+        <button class="stat bad" data-status="bad"><div class="k">Rejected</div><div class="v">${count('bad')}</div></button>
+        <div class="stat money"><div class="k">Payments verified</div><div class="v" style="color:var(--green)">${money(collected)}</div></div>
+        <div class="stat money"><div class="k">Awaiting payment check</div><div class="v">${money(pending)}</div></div>
+        <div class="stat money"><div class="k">Total players</div><div class="v">${players}</div></div>`;
+      $('stats').querySelectorAll('button.stat').forEach(b => b.addEventListener('click', () => {
+        $('fStatus').value = b.dataset.status;
+        syncStatButtons();
+        applyFilters(true);
+      }));
+      syncStatButtons();
+      $('resultCount').textContent = `Showing ${Math.min(shown, filtered.length)} of ${filtered.length}` + (filtered.length !== regs.length ? ` (filtered from ${regs.length})` : '');
+    }
+    function syncStatButtons() {
+      $('stats').querySelectorAll('button.stat').forEach(b => b.classList.toggle('on', b.dataset.status === $('fStatus').value && $('fStatus').value !== ''));
+    }
+
+    // ── Rendering ──
+    function thumbHtml(url, label, extraClass, group, index) {
+      const src = thumbUrl(url, 600);
+      if (!url) return `<div class="thumb ${extraClass || ''}"><div class="noimg">🚫<span>No file uploaded</span></div></div>`;
+      if (!src) return `<a class="thumb ${extraClass || ''}" href="${esc(url)}" target="_blank" rel="noopener"><div class="noimg">📄<span>Open file ↗</span></div></a>`;
+      return `<button type="button" class="thumb ${extraClass || ''}" data-lb-group="${esc(group)}" data-lb-index="${index}" title="Click to enlarge">
+          <img src="${src}" alt="${esc(label)}" loading="lazy" referrerpolicy="no-referrer"
+               onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'noimg',innerHTML:'🖼️<span>Preview unavailable<br>click to open</span>'}))">
+          <span class="zoom-hint">🔍 View</span>
+        </button>`;
+    }
+
+    function segHtml(r, field, value) {
+      const dis = !canEdit() || savingIds.has(r.regId) ? 'disabled' : '';
+      return `<div class="seg" role="group">
+        <button type="button" class="v ${value === 'Verified' ? 'on' : ''}" data-act="${field}" data-val="Verified" ${dis}>✓ Verified</button>
+        <button type="button" class="r ${value === 'Rejected' ? 'on' : ''}" data-act="${field}" data-val="Rejected" ${dis}>✗ Rejected</button>
+      </div>`;
+    }
+
+    function regCardHtml(r) {
+      const sk = statusKey(r);
+      const isTeam = r.type === 'Team';
+      const mx = maxAge(r.ageCategory);
+      const group = r.regId;
+      const docs = [];
+      if (r.paymentUrl) docs.push({ url: r.paymentUrl, title: 'Payment proof', sub: `${r.regId} · ${money(r.feePaid)}` });
+      r.members.forEach(m => { if (m.cnicUrl) docs.push({ url: m.cnicUrl, title: `ID — ${m.name}`, sub: `${m.role} · CNIC ${m.cnic || '—'}` }); });
+      lbGroups[group] = docs;
+      let docIdx = r.paymentUrl ? 1 : 0;
+
+      const players = r.members.map((m) => {
+        const age = ageFrom(m.dob);
+        const over = mx !== null && age !== null && age > mx;
+        const idx = m.cnicUrl ? docIdx++ : -1;
+        return `<div class="player">
+          ${thumbHtml(m.cnicUrl, 'ID of ' + m.name, '', group, idx)}
+          <div class="meta">
+            <b>${esc(m.name || '—')}</b>
+            <span class="role">${esc(m.role)}</span><br>
+            CNIC: <span style="font-variant-numeric:tabular-nums">${esc(m.cnic || '—')}</span><br>
+            ${/^\d{1,2}$/.test(String(m.dob)) ? 'Age (stated)' : 'DOB'}: ${esc(m.dob || '—')}${age !== null && !/^\d{1,2}$/.test(String(m.dob)) ? ` · <span class="${over ? 'age-warn' : ''}">${age} yrs${over ? ' ⚠ over ' + mx : ''}</span>` : (over ? ` <span class="age-warn">⚠ over ${mx}</span>` : '')}
+          </div>
+        </div>`;
+      }).join('');
+
+      const wa = waLink(r.phone);
+      const reviewed = r.reviewedBy ? `Last reviewed by <b>${esc(r.reviewedBy)}</b>${r.reviewedAt ? ' · ' + fmtTime(r.reviewedAt) : ''}` : 'Not reviewed yet';
+      const allDone = r.paymentCheck === 'Verified' && r.idCheck === 'Verified';
+
+      return `<article class="reg s-${sk} ${savingIds.has(r.regId) ? 'saving' : ''}" data-id="${esc(r.regId)}">
+        <div class="reg-head">
+          <span class="badge b-${sk}">${STATUS_LABEL[sk]}</span>
+          <span class="reg-id">${esc(r.regId)}</span>
+          <span class="reg-time">${fmtTime(r.timestamp)}</span>
+          <span class="spacer"></span>
+          <span class="badge b-muted">${isTeam ? (r.format === 'Doubles' ? '👥 Doubles' : '👥 Team') : '👤 Individual'}</span>
+          <span class="badge ${r.emailSent === 'Yes' ? 'b-ok' : 'b-bad'}" title="Confirmation email">${r.emailSent === 'Yes' ? '✉ Email sent' : '✉ Email not sent'}</span>
+        </div>
+        <div class="reg-body">
+          <div class="reg-info">
+            <div class="reg-game">${esc(r.game)}</div>
+            <div class="chips">
+              <span class="chip">${esc(r.category)}</span>
+              <span class="chip">${esc(r.ageCategory)}</span>
+              <span class="chip">${esc(r.gender)}</span>
+              <span class="chip">${esc(r.format)}</span>
+            </div>
+            <dl class="kv">
+              ${isTeam ? `<dt>Team</dt><dd><b>${esc(r.teamName)}</b></dd>` : ''}
+              <dt>${isTeam ? 'Captain' : 'Participant'}</dt><dd>${esc(r.name)}</dd>
+              <dt>School</dt><dd>${esc(r.school || '—')}</dd>
+              ${isTeam ? `<dt>Chaperone</dt><dd>${esc(r.chaperone || '—')}</dd>` : ''}
+              <dt>Phone</dt><dd>${r.phone ? `<a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>${wa ? ` · <a href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp ↗</a>` : ''}` : '—'}</dd>
+              <dt>Email</dt><dd>${r.email ? `<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>` : '—'}</dd>
+              <dt>Fee</dt><dd><b>${money(r.feePaid)}</b> <span style="color:var(--muted)">· ${esc(r.tier || '')}</span></dd>
+              ${isTeam ? `<dt>Squad</dt><dd>${r.members.length} player${r.members.length === 1 ? '' : 's'}</dd>` : ''}
+              <dt>Sheet status</dt><dd>${esc(r.verificationStatus || '—')}</dd>
+            </dl>
+          </div>
+          <div class="reg-review">
+            ${thumbHtml(r.paymentUrl, 'Payment proof', 'pay-thumb', group, r.paymentUrl ? 0 : -1)}
+            <div class="check-row"><span class="lbl">Payment</span>${segHtml(r, 'paymentCheck', r.paymentCheck)}</div>
+            <div class="check-row"><span class="lbl">ID / CNIC</span>${segHtml(r, 'idCheck', r.idCheck)}</div>
+            ${canEdit() ? `<button type="button" class="approve-btn" data-act="approve" ${allDone || savingIds.has(r.regId) ? 'disabled' : ''}>${allDone ? '✓ Fully verified' : '✓ Approve both (payment + IDs)'}</button>` : ''}
+            <div>
+              <textarea class="notes" data-notes placeholder="${canEdit() ? 'Notes for the team (e.g. reason for rejection, amount mismatch)…' : 'No notes'}" ${canEdit() ? '' : 'readonly'}>${esc(r.notes)}</textarea>
+              <div class="notes-row">
+                <span class="reviewed">${reviewed}</span>
+                ${canEdit() ? `<button type="button" class="btn-small" data-act="saveNotes" disabled>Save note</button>` : ''}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="players">
+          <div class="section-title">${isTeam ? 'Squad & ID documents' : 'ID document'}</div>
+          <div class="player-grid">${players}</div>
+        </div>
+      </article>`;
+    }
+
+    let lbGroups = {};
+    function renderList() {
+      lbGroups = {};
+      const list = $('regList');
+      if (!filtered.length) {
+        list.innerHTML = `<div class="empty">${regs.length ? 'No registrations match these filters.' : 'No registrations yet.'}</div>`;
+        $('loadMoreBtn').classList.add('hidden');
+        return;
+      }
+      list.innerHTML = filtered.slice(0, shown).map(regCardHtml).join('');
+      $('loadMoreBtn').classList.toggle('hidden', shown >= filtered.length);
+      $('loadMoreBtn').textContent = `Show more (${filtered.length - shown} remaining)`;
+    }
+    $('loadMoreBtn').addEventListener('click', () => { shown += PAGE_SIZE; renderStats(); renderList(); });
+
+    function rerenderCard(regId) {
+      const r = regs.find(x => x.regId === regId);
+      const el = document.querySelector(`.reg[data-id="${CSS.escape(regId)}"]`);
+      if (!r || !el) return;
+      const notesEl = el.querySelector('[data-notes]');
+      const keepNotes = dirtyNotes.has(regId) && notesEl ? notesEl.value : null;
+      const tmp = document.createElement('div');
+      tmp.innerHTML = regCardHtml(r);
+      el.replaceWith(tmp.firstElementChild);
+      if (keepNotes !== null) {
+        const n = document.querySelector(`.reg[data-id="${CSS.escape(regId)}"] [data-notes]`);
+        n.value = keepNotes;
+        n.closest('.reg').querySelector('[data-act="saveNotes"]').disabled = false;
+      }
+    }
+
+    // ── Card actions (event delegation) ──
+    $('regList').addEventListener('click', (e) => {
+      const thumb = e.target.closest('[data-lb-group]');
+      if (thumb) { openLightbox(thumb.dataset.lbGroup, Number(thumb.dataset.lbIndex)); return; }
+      const btn = e.target.closest('[data-act]');
+      if (!btn || btn.disabled) return;
+      const card = btn.closest('.reg');
+      const regId = card.dataset.id;
+      const r = regs.find(x => x.regId === regId);
+      const act = btn.dataset.act;
+      if (act === 'paymentCheck' || act === 'idCheck') {
+        const next = r[act] === btn.dataset.val ? '' : btn.dataset.val; // click again to undo
+        const changes = { [act]: next };
+        if (next === 'Rejected') {
+          const notesEl = card.querySelector('[data-notes]');
+          if (notesEl && dirtyNotes.has(regId)) changes.notes = notesEl.value;
+        }
+        update(regId, changes, next === 'Rejected' ? 'Marked rejected — add the reason in Notes' : null);
+      } else if (act === 'approve') {
+        update(regId, { paymentCheck: 'Verified', idCheck: 'Verified' }, 'Registration verified ✓');
+      } else if (act === 'saveNotes') {
+        update(regId, { notes: card.querySelector('[data-notes]').value }, 'Note saved');
+      }
+    });
+
+    $('regList').addEventListener('input', (e) => {
+      if (!e.target.matches('[data-notes]')) return;
+      const card = e.target.closest('.reg');
+      const r = regs.find(x => x.regId === card.dataset.id);
+      const changed = e.target.value !== (r.notes || '');
+      if (changed) dirtyNotes.add(r.regId); else dirtyNotes.delete(r.regId);
+      const b = card.querySelector('[data-act="saveNotes"]');
+      if (b) b.disabled = !changed;
+    });
+
+    async function update(regId, changes, okMsg) {
+      if (savingIds.has(regId)) return;
+      savingIds.add(regId);
+      rerenderCard(regId);
+      try {
+        const res = await api('adminUpdate', { regId, changes });
+        const i = regs.findIndex(x => x.regId === regId);
+        if (i !== -1 && res.registration) regs[i] = res.registration;
+        if ('notes' in changes) dirtyNotes.delete(regId);
+        toast(okMsg || 'Saved');
+      } catch (err) {
+        if (!err.handled) toast(err.message, true);
+      } finally {
+        savingIds.delete(regId);
+        rerenderCard(regId);
+        renderStats();
+      }
+    }
+
+    window.addEventListener('beforeunload', (e) => {
+      if (dirtyNotes.size) { e.preventDefault(); e.returnValue = ''; }
+    });
+
+    // ── Lightbox ──
+    let lb = { group: null, index: 0, rot: 0, zoom: false };
+    function openLightbox(group, index) {
+      const docs = lbGroups[group];
+      if (!docs || !docs[index]) return;
+      lb = { group, index, rot: 0, zoom: false };
+      $('lightbox').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      showLb();
+    }
+    function showLb() {
+      const docs = lbGroups[lb.group];
+      const d = docs[lb.index];
+      $('lbTitle').innerHTML = `${esc(d.title)} <small>${esc(d.sub)} · ${lb.index + 1} of ${docs.length}</small>`;
+      const img = $('lbImg');
+      img.src = thumbUrl(d.url, 2000);
+      img.alt = d.title;
+      $('lbOpen').href = d.url;
+      $('lbPrev').classList.toggle('hidden', docs.length < 2);
+      $('lbNext').classList.toggle('hidden', docs.length < 2);
+      applyLbTransform();
+    }
+    function applyLbTransform() {
+      const img = $('lbImg');
+      img.style.transform = `rotate(${lb.rot}deg) scale(${lb.zoom ? 1.8 : 1})`;
+      img.style.cursor = lb.zoom ? 'zoom-out' : 'zoom-in';
+    }
+    function stepLb(delta) {
+      const n = lbGroups[lb.group].length;
+      lb.index = (lb.index + delta + n) % n; lb.rot = 0; lb.zoom = false;
+      showLb();
+    }
+    function closeLb() { $('lightbox').classList.add('hidden'); $('lbImg').src = ''; document.body.style.overflow = ''; }
+    $('lbClose').addEventListener('click', closeLb);
+    $('lbPrev').addEventListener('click', () => stepLb(-1));
+    $('lbNext').addEventListener('click', () => stepLb(1));
+    $('lbRotate').addEventListener('click', () => { lb.rot = (lb.rot + 90) % 360; applyLbTransform(); });
+    $('lbZoom').addEventListener('click', () => { lb.zoom = !lb.zoom; applyLbTransform(); });
+    $('lbImg').addEventListener('click', () => { lb.zoom = !lb.zoom; applyLbTransform(); });
+    $('lbStage').addEventListener('click', (e) => { if (e.target.id === 'lbStage') closeLb(); });
+    document.addEventListener('keydown', (e) => {
+      if ($('lightbox').classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'ArrowLeft') stepLb(-1);
+      else if (e.key === 'ArrowRight') stepLb(1);
+      else if (e.key === 'r' || e.key === 'R') { lb.rot = (lb.rot + 90) % 360; applyLbTransform(); }
+      else if (e.key === 'z' || e.key === 'Z') { lb.zoom = !lb.zoom; applyLbTransform(); }
+    });
+
+    // ── Tabs & logs ──
+    document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => switchTab(t.dataset.tab)));
+    function switchTab(name) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+      $('regsPanel').classList.toggle('hidden', name !== 'regs');
+      $('logsPanel').classList.toggle('hidden', name !== 'logs');
+      if (name === 'logs') loadLogs();
+    }
+    $('logsRefresh').addEventListener('click', loadLogs);
+    async function loadLogs() {
+      $('logsBody').innerHTML = '<tr><td colspan="7"><div class="spinner"></div></td></tr>';
+      try {
+        const r = await api('adminLogs', { limit: 300 });
+        $('logsBody').innerHTML = r.logs.length ? r.logs.map(l => `<tr>
+          <td class="nowrap">${fmtTime(l.timestamp)}</td>
+          <td>${esc(l.user)}</td>
+          <td><span class="badge ${l.action === 'LOGIN_FAILED' ? 'b-bad' : l.action === 'UPDATE' || l.action === 'STATUS' ? 'b-prog' : 'b-muted'}">${esc(l.action)}</span></td>
+          <td class="nowrap">${esc(l.regId)}</td>
+          <td>${esc(l.field)}</td>
+          <td>${l.field ? `${esc(l.oldValue || '(blank)')}<span class="arrow">→</span><b>${esc(l.newValue || '(blank)')}</b>` : ''}</td>
+          <td>${esc(l.details)}</td>
+        </tr>`).join('') : '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--muted)">No activity yet.</td></tr>';
+      } catch (err) {
+        if (!err.handled) $('logsBody').innerHTML = `<tr><td colspan="7" style="color:var(--red);padding:16px">${esc(err.message)}</td></tr>`;
+      }
+    }
+
+    // ── CSV export ──
+    $('exportBtn').addEventListener('click', () => {
+      const cols = [
+        ['Reg ID', r => r.regId], ['Submitted', r => r.timestamp], ['Type', r => r.type], ['Game', r => r.game],
+        ['Category', r => r.category], ['Format', r => r.format], ['Age Group', r => r.ageCategory], ['Gender', r => r.gender],
+        ['Team', r => r.teamName], ['Participant / Captain', r => r.name], ['School', r => r.school], ['Chaperone', r => r.chaperone],
+        ['Phone', r => r.phone], ['Email', r => r.email], ['Players', r => r.members.length],
+        ['Player Names', r => r.members.map(m => m.name).join('; ')], ['Fee Paid', r => r.feePaid], ['Pricing', r => r.tier],
+        ['Payment Check', r => r.paymentCheck || 'Pending'], ['ID Check', r => r.idCheck || 'Pending'], ['Status', r => STATUS_LABEL[statusKey(r)]],
+        ['Reviewed By', r => r.reviewedBy], ['Notes', r => r.notes]
+      ];
+      const cell = (v) => {
+        let s = String(v === undefined || v === null ? '' : v);
+        if (/^[=+\-@]/.test(s)) s = "'" + s;
+        return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      };
+      const csv = [cols.map(c => cell(c[0])).join(',')].concat(filtered.map(r => cols.map(c => cell(c[1](r))).join(','))).join('\r\n');
+      const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `tlh-registrations-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+
+    // ── Boot ──
+    (function boot() {
+      const s = loadSession();
+      if (s && s.token && s.exp > Date.now()) { session = s; enterApp(); }
+      else { clearSession(); $('loginView').classList.remove('hidden'); $('loginUser').focus(); }
+    })();
+  </script>
+</body>
+</html>
