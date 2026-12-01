@@ -246,6 +246,51 @@
     .spinner { width: 28px; height: 28px; border: 3px solid var(--line); border-top-color: var(--orange); border-radius: 50%; animation: spin .8s linear infinite; margin: 40px auto; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
+    /* ── Super Admin: edit modal ── */
+    .modal { position: fixed; inset: 0; z-index: 90; background: rgba(20,10,6,.6); display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 24px 12px; }
+    .modal-card { background: var(--card); border-radius: 14px; width: 100%; max-width: 920px; box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+    .modal-head { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line); position: sticky; top: -24px; background: var(--card); border-radius: 14px 14px 0 0; z-index: 2; }
+    .modal-head h2 { font-family: var(--font-head); font-size: 24px; letter-spacing: 1px; flex: 1; }
+    .modal-body { padding: 6px 18px 18px; }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line); position: sticky; bottom: -24px; background: var(--card); border-radius: 0 0 14px 14px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px 12px; }
+    .f label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .4px; }
+    .f input, .f select, .f textarea, .gtable input, .gtable select, .gtable textarea, .rtable input {
+      width: 100%; padding: 8px 9px; border: 1.5px solid var(--line); border-radius: 7px; background: #fffdfb; min-width: 0;
+    }
+    .f input:focus, .f select:focus, .gtable input:focus, .gtable select:focus, .gtable textarea:focus, .rtable input:focus { outline: none; border-color: var(--orange); }
+    .f.changed input, .f.changed select, .rtable tr.changed input, .gtable tr.changed td > input, .gtable tr.changed td > select { border-color: var(--amber); background: #fffaf0; }
+    .f .hint { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .rtable, .gtable { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .rtable th, .gtable th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); padding: 6px 4px; white-space: nowrap; }
+    .rtable td, .gtable td { padding: 3px 4px; vertical-align: top; }
+    .icon-btn { border: 1.5px solid var(--line); background: #fff; border-radius: 7px; width: 32px; height: 34px; font-size: 14px; }
+    .icon-btn:hover { border-color: var(--red); }
+    .btn-danger-text { color: var(--red); }
+    .edit-btn { border: 1.5px solid var(--line); background: #fff; color: var(--text); border-radius: 7px; padding: 4px 10px; font-size: 12px; font-weight: 600; }
+    .edit-btn:hover { border-color: var(--orange); }
+    .form-msg { font-size: 12.5px; margin-top: 8px; min-height: 18px; }
+    .form-msg.err { color: var(--red); } .form-msg.ok { color: var(--green); }
+
+    /* ── Super Admin: settings ── */
+    .panel-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
+    .panel-card h3 { font-family: var(--font-head); font-size: 24px; letter-spacing: 1px; margin-bottom: 2px; }
+    .panel-card .sub { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+    .panel-actions { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    .gtable-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+    .gtable { min-width: 1380px; }
+    .gtable thead th { background: #fffaf6; position: sticky; top: 0; }
+    .gtable tbody tr:nth-child(even) { background: #fffcf9; }
+    .gtable tr.inactive td { opacity: .55; }
+    .gtable tr.inactive td:first-child, .gtable tr.inactive td:nth-child(2) { opacity: 1; }
+    .gtable textarea { min-height: 34px; height: 34px; resize: vertical; font-size: 12px; }
+    .ages { display: flex; gap: 6px; flex-wrap: nowrap; font-size: 11.5px; padding-top: 7px; }
+    .ages label { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+    .ages input { width: auto; }
+    .order-btns { display: flex; flex-direction: column; gap: 2px; }
+    .order-btns button { border: 1px solid var(--line); background: #fff; border-radius: 4px; font-size: 10px; line-height: 1; padding: 2px 5px; }
+    .status-pill { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+
     @media (max-width: 980px) {
       .filters { grid-template-columns: 1fr 1fr 1fr; }
       .filters .search { grid-column: 1 / -1; }
@@ -312,6 +357,7 @@
       <nav class="tabs" role="tablist">
         <button class="tab active" data-tab="regs" role="tab">Registrations</button>
         <button class="tab hidden" data-tab="logs" id="logsTabBtn" role="tab">Activity Log</button>
+        <button class="tab hidden" data-tab="settings" id="settingsTabBtn" role="tab">⚙ Event Settings</button>
       </nav>
 
       <section id="regsPanel">
@@ -347,6 +393,41 @@
           <th>Time</th><th>User</th><th>Action</th><th>Reg ID</th><th>Field</th><th>Change</th><th>Details</th>
         </tr></thead><tbody id="logsBody"></tbody></table></div>
       </section>
+
+      <section id="settingsPanel" class="hidden">
+        <div class="panel-card">
+          <h3>EVENT &amp; REGISTRATION</h3>
+          <div class="sub">Changes go live on the public form immediately. Times are Pakistan time (PKT).</div>
+          <div id="cfgStatus" style="margin-bottom:12px"></div>
+          <div class="form-grid" id="cfgForm"></div>
+          <div class="panel-actions">
+            <button class="btn-primary" id="cfgSave" style="padding:10px 18px">Save event settings</button>
+            <span class="form-msg" id="cfgMsg"></span>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h3>GAMES &amp; WORKSHOPS</h3>
+          <div class="sub">Edit names, categories, formats, age groups, fees and team sizes. Untick <b>Active</b> to hide a game without deleting it. Order here is the order on the form.</div>
+          <div class="gtable-wrap"><table class="gtable">
+            <thead><tr>
+              <th></th><th>Active</th><th>Game name</th><th>Category</th><th>Format</th><th>Age groups</th><th>Gender</th>
+              <th>Early fee</th><th>Regular fee</th><th>Min</th><th>Max</th><th>Players label</th><th>Rules / description</th><th></th>
+            </tr></thead>
+            <tbody id="gamesBody"></tbody>
+          </table></div>
+          <datalist id="categoryList"></datalist>
+          <div class="panel-actions">
+            <button class="btn-light" id="addGameBtn">+ Add game</button>
+            <label style="font-size:12.5px;display:flex;align-items:center;gap:6px">
+              <input type="checkbox" id="renameExisting" checked> Also apply renamed games / categories to existing registrations
+            </label>
+            <span style="flex:1"></span>
+            <span class="form-msg" id="gamesMsg"></span>
+            <button class="btn-primary" id="gamesSave" style="padding:10px 18px">Save games</button>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -363,6 +444,22 @@
       <button class="lb-nav lb-prev" id="lbPrev" aria-label="Previous">‹</button>
       <img id="lbImg" alt="">
       <button class="lb-nav lb-next" id="lbNext" aria-label="Next">›</button>
+    </div>
+  </div>
+
+  <!-- ═════════ Edit registration (Super Admin) ═════════ -->
+  <div class="modal hidden" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="editTitle">EDIT REGISTRATION</h2>
+        <button class="btn-light" id="editClose">✕</button>
+      </div>
+      <div class="modal-body" id="editBody"></div>
+      <div class="modal-foot">
+        <span class="form-msg" id="editMsg" style="flex:1;margin:0;align-self:center"></span>
+        <button class="btn-light" id="editCancel">Cancel</button>
+        <button class="btn-primary" id="editSave" style="padding:10px 18px">Save changes</button>
+      </div>
     </div>
   </div>
 
@@ -461,12 +558,19 @@
       $('appView').classList.remove('hidden');
       $('userName').textContent = session.user.name;
       $('userRole').textContent = session.user.role + ' · @' + session.user.username;
-      $('logsTabBtn').classList.toggle('hidden', session.user.role !== 'Admin');
+      applyRoleUi();
       switchTab('regs');
       loadData();
+      if (isSuper()) loadSettings(true);
     }
 
     const canEdit = () => session && session.user.role !== 'Viewer';
+    const isSuper = () => session && session.user.role === 'Super Admin';
+    const canSeeLogs = () => session && (session.user.role === 'Admin' || session.user.role === 'Super Admin');
+    function applyRoleUi() {
+      $('logsTabBtn').classList.toggle('hidden', !canSeeLogs());
+      $('settingsTabBtn').classList.toggle('hidden', !isSuper());
+    }
 
     // ── Data ──
     async function loadData(quiet) {
@@ -477,7 +581,7 @@
         session.user = r.user; saveSession(session);
         $('userName').textContent = r.user.name;
         $('userRole').textContent = r.user.role + ' · @' + r.user.username;
-        $('logsTabBtn').classList.toggle('hidden', r.user.role !== 'Admin');
+        applyRoleUi();
         regs = r.registrations || [];
         lastLoadedAt = new Date();
         buildFilterOptions();
@@ -680,6 +784,7 @@
           <span class="reg-id">${esc(r.regId)}</span>
           <span class="reg-time">${fmtTime(r.timestamp)}</span>
           <span class="spacer"></span>
+          ${isSuper() ? `<button type="button" class="edit-btn" data-act="edit">✎ Edit details</button>` : ''}
           <span class="badge b-muted">${isTeam ? (r.format === 'Doubles' ? '👥 Doubles' : '👥 Team') : '👤 Individual'}</span>
           <span class="badge ${r.emailSent === 'Yes' ? 'b-ok' : 'b-bad'}" title="Confirmation email">${r.emailSent === 'Yes' ? '✉ Email sent' : '✉ Email not sent'}</span>
         </div>
@@ -776,6 +881,8 @@
         update(regId, changes, next === 'Rejected' ? 'Marked rejected — add the reason in Notes' : null);
       } else if (act === 'approve') {
         update(regId, { paymentCheck: 'Verified', idCheck: 'Verified' }, 'Registration verified ✓');
+      } else if (act === 'edit') {
+        openEditor(regId);
       } else if (act === 'saveNotes') {
         update(regId, { notes: card.querySelector('[data-notes]').value }, 'Note saved');
       }
@@ -811,7 +918,7 @@
     }
 
     window.addEventListener('beforeunload', (e) => {
-      if (dirtyNotes.size) { e.preventDefault(); e.returnValue = ''; }
+      if (dirtyNotes.size || gamesDirty || cfgDirty()) { e.preventDefault(); e.returnValue = ''; }
     });
 
     // ── Lightbox ──
@@ -869,7 +976,9 @@
       document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
       $('regsPanel').classList.toggle('hidden', name !== 'regs');
       $('logsPanel').classList.toggle('hidden', name !== 'logs');
+      $('settingsPanel').classList.toggle('hidden', name !== 'settings');
       if (name === 'logs') loadLogs();
+      if (name === 'settings') loadSettings();
     }
     $('logsRefresh').addEventListener('click', loadLogs);
     async function loadLogs() {
@@ -879,7 +988,7 @@
         $('logsBody').innerHTML = r.logs.length ? r.logs.map(l => `<tr>
           <td class="nowrap">${fmtTime(l.timestamp)}</td>
           <td>${esc(l.user)}</td>
-          <td><span class="badge ${l.action === 'LOGIN_FAILED' ? 'b-bad' : l.action === 'UPDATE' || l.action === 'STATUS' ? 'b-prog' : 'b-muted'}">${esc(l.action)}</span></td>
+          <td><span class="badge ${l.action === 'LOGIN_FAILED' || l.action === 'GAME_DELETE' ? 'b-bad' : l.action === 'UPDATE' || l.action === 'STATUS' ? 'b-prog' : /^(EDIT|CONFIG|GAME_)/.test(l.action) ? 'b-new' : 'b-muted'}">${esc(l.action)}</span></td>
           <td class="nowrap">${esc(l.regId)}</td>
           <td>${esc(l.field)}</td>
           <td>${l.field ? `${esc(l.oldValue || '(blank)')}<span class="arrow">→</span><b>${esc(l.newValue || '(blank)')}</b>` : ''}</td>
@@ -889,6 +998,374 @@
         if (!err.handled) $('logsBody').innerHTML = `<tr><td colspan="7" style="color:var(--red);padding:16px">${esc(err.message)}</td></tr>`;
       }
     }
+
+    // ============================================================
+    // Super Admin — settings (event config + games) and registration editor
+    // ============================================================
+    let settings = null;          // { config, games, gamesVersion }
+    let gamesDraft = [];
+    let gamesDirty = false;
+    const AGE_OPTS = ['U15', 'U17', 'U19', 'Open Category'];
+    const FORMATS = ['Individual', 'Team', 'Doubles'];
+
+    // PKT <-> ISO for datetime-local inputs
+    function isoToPkt(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (isNaN(d)) return '';
+      const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d).map(x => [x.type, x.value]));
+      return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+    }
+    const pktToIso = (v) => v ? new Date(v + ':00+05:00').toISOString() : '';
+
+    async function loadSettings(quiet) {
+      if (!isSuper()) return;
+      if (settings && quiet) return;
+      if (gamesDirty && !confirm('Discard unsaved game changes and reload?')) return;
+      if (!quiet) { $('cfgForm').innerHTML = '<div class="spinner"></div>'; $('gamesBody').innerHTML = ''; }
+      try {
+        settings = await api('adminGetSettings');
+        renderSettings();
+      } catch (err) {
+        if (!err.handled) $('cfgForm').innerHTML = `<div style="color:var(--red)">${esc(err.message)}</div>`;
+      }
+    }
+
+    function renderSettings() {
+      renderConfigForm();
+      gamesDraft = settings.games.map(g => ({ origName: g.game, name: g.game, category: g.category, format: g.format, gender: g.gender, ageCategory: g.ageCategory, earlyFee: g.earlyFee, regularFee: g.regularFee, minPlayers: g.minPlayers, maxPlayers: g.maxPlayers, players: g.players, rules: g.rules, active: g.active !== false }));
+      gamesDirty = false;
+      renderGames();
+    }
+
+    // ── Event config ──
+    const CFG_FIELDS = [
+      ['EventName', 'Event name', 'text'], ['EventTagline', 'Tagline', 'text'],
+      ['RegistrationOpen', 'Registrations', 'bool'], ['RegistrationDeadline', 'Registration deadline (PKT)', 'date'],
+      ['EarlyBirdOpen', 'Early-bird pricing', 'bool'], ['EarlyBirdDeadline', 'Early-bird deadline (PKT)', 'date'],
+      ['BankName', 'Bank name', 'text'], ['BankTitle', 'Account title', 'text'], ['BankAccount', 'IBAN / account no.', 'text']
+    ];
+    function cfgInputValue(k, t) {
+      const v = settings.config[k];
+      return t === 'bool' ? (v ? 'true' : 'false') : t === 'date' ? isoToPkt(v) : (v || '');
+    }
+    function renderConfigForm() {
+      $('cfgForm').innerHTML = CFG_FIELDS.map(([k, label, t]) => `<div class="f" data-key="${k}">
+        <label for="cfg_${k}">${label}</label>
+        ${t === 'bool'
+          ? `<select id="cfg_${k}"><option value="true">${k === 'RegistrationOpen' ? 'Open' : 'On'}</option><option value="false">${k === 'RegistrationOpen' ? 'Closed' : 'Off'}</option></select>`
+          : `<input id="cfg_${k}" type="${t === 'date' ? 'datetime-local' : 'text'}">`}
+        ${t === 'date' ? `<div class="hint">${k === 'RegistrationDeadline' ? 'Form closes automatically after this' : 'Regular fees apply after this'}</div>` : ''}
+      </div>`).join('');
+      CFG_FIELDS.forEach(([k, , t]) => {
+        const el = $('cfg_' + k);
+        el.value = cfgInputValue(k, t);
+        el.addEventListener(t === 'text' ? 'input' : 'change', () => {
+          el.closest('.f').classList.toggle('changed', el.value !== cfgInputValue(k, t));
+        });
+      });
+      renderCfgStatus();
+      $('cfgMsg').textContent = '';
+    }
+    function renderCfgStatus() {
+      const c = settings.config, now = Date.now();
+      const regOpen = c.RegistrationOpen && (!c.RegistrationDeadline || new Date(c.RegistrationDeadline) > now);
+      const ebOpen = c.EarlyBirdOpen && (!c.EarlyBirdDeadline || new Date(c.EarlyBirdDeadline) > now);
+      $('cfgStatus').innerHTML = `Right now: <span class="status-pill ${regOpen ? 'b-ok' : 'b-bad'}">Registration ${regOpen ? 'OPEN' : 'CLOSED'}</span>
+        <span class="status-pill ${ebOpen ? 'b-ok' : 'b-muted'}">Early bird ${ebOpen ? 'ACTIVE' : 'OFF'}</span>`;
+    }
+    function cfgChanges() {
+      if (!settings) return {};
+      const out = {};
+      CFG_FIELDS.forEach(([k, , t]) => {
+        const el = $('cfg_' + k);
+        if (!el || el.value === cfgInputValue(k, t)) return;
+        out[k] = t === 'bool' ? el.value === 'true' : t === 'date' ? pktToIso(el.value) : el.value.trim();
+      });
+      return out;
+    }
+    const cfgDirty = () => Object.keys(cfgChanges()).length > 0;
+    $('cfgSave').addEventListener('click', async () => {
+      const values = cfgChanges();
+      if (!Object.keys(values).length) { $('cfgMsg').className = 'form-msg'; $('cfgMsg').textContent = 'No changes.'; return; }
+      const closing = values.RegistrationOpen === false;
+      if (closing && !confirm('Close registrations? The public form will stop accepting entries immediately.')) return;
+      $('cfgSave').disabled = true;
+      try {
+        const r = await api('adminSaveConfig', { values });
+        settings.config = r.config; settings.games = r.games; settings.gamesVersion = r.gamesVersion;
+        renderConfigForm();
+        $('cfgMsg').className = 'form-msg ok'; $('cfgMsg').textContent = `Saved ${Object.keys(values).length} setting(s). Live on the form now.`;
+        toast('Event settings saved');
+      } catch (err) {
+        if (!err.handled) { $('cfgMsg').className = 'form-msg err'; $('cfgMsg').textContent = err.message; }
+      } finally { $('cfgSave').disabled = false; }
+    });
+
+    // ── Games editor ──
+    function ageSet(str) { return String(str || '').split(/[,;/|]+/).map(s => s.trim().toUpperCase()).map(s => s === 'OPEN' || s === 'OPEN CATEGORY' ? 'Open Category' : s); }
+    function renderGames() {
+      const cats = [...new Set(gamesDraft.map(g => g.category).filter(Boolean).concat(regs.map(r => r.category)))].sort();
+      $('categoryList').innerHTML = cats.map(c => `<option value="${esc(c)}">`).join('');
+      $('gamesBody').innerHTML = gamesDraft.map((g, i) => {
+        const ages = ageSet(g.ageCategory);
+        const fixed = g.format === 'Individual' || g.format === 'Doubles';
+        const count = regs.filter(r => r.game === (g.origName || g.name)).length;
+        return `<tr data-i="${i}" class="${g.active ? '' : 'inactive'}">
+          <td><div class="order-btns"><button type="button" data-g="up" ${i === 0 ? 'disabled' : ''} title="Move up">▲</button><button type="button" data-g="down" ${i === gamesDraft.length - 1 ? 'disabled' : ''} title="Move down">▼</button></div></td>
+          <td style="text-align:center;padding-top:10px"><input type="checkbox" data-f="active" ${g.active ? 'checked' : ''} style="width:auto"></td>
+          <td style="min-width:190px"><input data-f="name" value="${esc(g.name)}">${g.origName && g.origName !== g.name ? `<div class="hint" style="font-size:10.5px;color:var(--muted)">was: ${esc(g.origName)}</div>` : ''}${count ? `<div style="font-size:10.5px;color:var(--muted)">${count} registration${count > 1 ? 's' : ''}</div>` : ''}</td>
+          <td style="min-width:140px"><input data-f="category" list="categoryList" value="${esc(g.category)}"></td>
+          <td style="min-width:110px"><select data-f="format">${FORMATS.map(f => `<option ${f === g.format ? 'selected' : ''}>${f}</option>`).join('')}</select></td>
+          <td><div class="ages">${AGE_OPTS.map(a => `<label><input type="checkbox" data-age="${a}" ${ages.includes(a.toUpperCase()) || ages.includes(a) ? 'checked' : ''}>${a === 'Open Category' ? 'Open' : a}</label>`).join('')}</div></td>
+          <td style="min-width:90px"><select data-f="gender">${['Both', 'Boys', 'Girls'].map(x => `<option ${x === g.gender ? 'selected' : ''}>${x}</option>`).join('')}</select></td>
+          <td style="width:90px"><input data-f="earlyFee" type="number" min="0" step="50" value="${esc(g.earlyFee)}"></td>
+          <td style="width:90px"><input data-f="regularFee" type="number" min="0" step="50" value="${esc(g.regularFee)}"></td>
+          <td style="width:62px"><input data-f="minPlayers" type="number" min="1" max="30" value="${esc(g.minPlayers)}" ${fixed ? 'disabled' : ''}></td>
+          <td style="width:62px"><input data-f="maxPlayers" type="number" min="1" max="30" value="${esc(g.maxPlayers)}" ${fixed ? 'disabled' : ''}></td>
+          <td style="min-width:130px"><input data-f="players" value="${esc(g.players)}" placeholder="e.g. 5 players + 2 extra"></td>
+          <td style="min-width:220px"><textarea data-f="rules">${esc(g.rules)}</textarea></td>
+          <td><button type="button" class="icon-btn" data-g="del" title="Delete game">🗑</button></td>
+        </tr>`;
+      }).join('');
+      $('gamesMsg').className = 'form-msg';
+      $('gamesMsg').textContent = gamesDirty ? 'Unsaved changes' : '';
+    }
+    function markGamesDirty() { gamesDirty = true; $('gamesMsg').className = 'form-msg'; $('gamesMsg').textContent = 'Unsaved changes'; }
+    $('gamesBody').addEventListener('input', (e) => {
+      const tr = e.target.closest('tr'); if (!tr) return;
+      const g = gamesDraft[Number(tr.dataset.i)];
+      const f = e.target.dataset.f;
+      if (e.target.dataset.age) {
+        const set = AGE_OPTS.filter(a => tr.querySelector(`[data-age="${a}"]`).checked);
+        g.ageCategory = set.slice().sort((a, b) => ['U19', 'U17', 'U15', 'Open Category'].indexOf(a) - ['U19', 'U17', 'U15', 'Open Category'].indexOf(b)).join(', ');
+      } else if (f === 'active') {
+        g.active = e.target.checked; tr.classList.toggle('inactive', !g.active);
+      } else if (f) {
+        g[f] = e.target.type === 'number' ? (e.target.value === '' ? '' : Number(e.target.value)) : e.target.value;
+        if (f === 'format') {
+          if (g.format === 'Individual') { g.minPlayers = 1; g.maxPlayers = 1; }
+          if (g.format === 'Doubles') { g.minPlayers = 2; g.maxPlayers = 2; }
+          if (g.format === 'Team' && g.maxPlayers < 3) { g.minPlayers = 5; g.maxPlayers = 7; }
+          renderGames();
+        }
+      }
+      tr.classList.add('changed');
+      markGamesDirty();
+    });
+    $('gamesBody').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-g]'); if (!b) return;
+      const i = Number(b.closest('tr').dataset.i);
+      if (b.dataset.g === 'del') {
+        const g = gamesDraft[i];
+        const count = regs.filter(r => r.game === (g.origName || g.name)).length;
+        const msg = count
+          ? `"${g.name}" has ${count} registration(s). Deleting it removes it from the form, but those registrations stay. Usually it's better to untick Active instead.\n\nDelete anyway?`
+          : `Delete "${g.name}"?`;
+        if (!confirm(msg)) return;
+        gamesDraft.splice(i, 1);
+      } else if (b.dataset.g === 'up' && i > 0) {
+        [gamesDraft[i - 1], gamesDraft[i]] = [gamesDraft[i], gamesDraft[i - 1]];
+      } else if (b.dataset.g === 'down' && i < gamesDraft.length - 1) {
+        [gamesDraft[i + 1], gamesDraft[i]] = [gamesDraft[i], gamesDraft[i + 1]];
+      } else return;
+      markGamesDirty(); renderGames();
+    });
+    $('addGameBtn').addEventListener('click', () => {
+      gamesDraft.push({ origName: '', name: '', category: '', format: 'Individual', gender: 'Both', ageCategory: 'U19, U17, U15', earlyFee: 0, regularFee: 0, minPlayers: 1, maxPlayers: 1, players: '', rules: '', active: true });
+      markGamesDirty(); renderGames();
+      const rows = $('gamesBody').querySelectorAll('tr');
+      const last = rows[rows.length - 1];
+      last.classList.add('changed');
+      last.scrollIntoView({ block: 'center' });
+      last.querySelector('[data-f="name"]').focus();
+    });
+    $('gamesSave').addEventListener('click', async () => {
+      // quick client-side checks; the server validates again
+      for (let i = 0; i < gamesDraft.length; i++) {
+        const g = gamesDraft[i];
+        const label = `Row ${i + 1}${g.name ? ' (' + g.name + ')' : ''}`;
+        let err = '';
+        if (!String(g.name).trim()) err = 'game name is empty';
+        else if (!String(g.category).trim()) err = 'category is empty';
+        else if (!g.ageCategory) err = 'tick at least one age group';
+        else if (g.earlyFee === '' || g.regularFee === '') err = 'fees are required';
+        if (err) { $('gamesMsg').className = 'form-msg err'; $('gamesMsg').textContent = `${label}: ${err}`; return; }
+      }
+      const renamed = gamesDraft.filter(g => g.origName && g.origName !== g.name.trim());
+      if (renamed.length && $('renameExisting').checked) {
+        const n = renamed.reduce((s, g) => s + regs.filter(r => r.game === g.origName).length, 0);
+        if (n && !confirm(`${renamed.length} game(s) renamed. ${n} existing registration(s) will be updated to the new name. Continue?`)) return;
+      }
+      $('gamesSave').disabled = true;
+      $('gamesMsg').className = 'form-msg'; $('gamesMsg').textContent = 'Saving…';
+      try {
+        const r = await api('adminSaveGames', { games: gamesDraft, gamesVersion: settings.gamesVersion, renameExisting: $('renameExisting').checked });
+        settings.games = r.games; settings.gamesVersion = r.gamesVersion; settings.config = r.config;
+        renderSettings();
+        $('gamesMsg').className = 'form-msg ok';
+        $('gamesMsg').textContent = `Saved ${r.games.length} games — live on the form now.` + (r.renamedRegistrations ? ` Updated ${r.renamedRegistrations} registration(s).` : '');
+        toast('Games saved');
+        if (r.renamedRegistrations) loadData(true);
+      } catch (err) {
+        if (!err.handled) { $('gamesMsg').className = 'form-msg err'; $('gamesMsg').textContent = err.message; }
+      } finally { $('gamesSave').disabled = false; }
+    });
+
+    // ── Registration editor ──
+    let editing = null; // { reg, isTeam }
+    function gameOptionsFor(r) {
+      const list = (settings && settings.games) || [];
+      const ok = list.filter(g => r.type === 'Team' ? g.format !== 'Individual' : g.format === 'Individual');
+      const names = ok.map(g => g.game);
+      if (!names.includes(r.game)) names.unshift(r.game);
+      return names;
+    }
+    function fld(id, label, value, opts = {}) {
+      const v = esc(value === undefined || value === null ? '' : value);
+      let input;
+      if (opts.options) input = `<select id="${id}">${opts.options.map(o => `<option value="${esc(o)}" ${String(o) === String(value) ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+      else input = `<input id="${id}" type="${opts.type || 'text'}" value="${v}" ${opts.list ? `list="${opts.list}"` : ''} ${opts.type === 'number' ? 'min="0" step="50"' : ''}>`;
+      return `<div class="f" data-orig="${v}"><label for="${id}">${label}</label>${input}${opts.hint ? `<div class="hint">${opts.hint}</div>` : ''}</div>`;
+    }
+    function rosterRowHtml(m, i) {
+      return `<tr data-i="${i}">
+        <td style="width:140px"><input data-m="role" value="${esc(m.role)}"></td>
+        <td><input data-m="name" value="${esc(m.name)}"></td>
+        <td style="width:120px"><input data-m="dob" value="${esc(m.dob)}" placeholder="YYYY-MM-DD or age"></td>
+        <td style="width:150px"><input data-m="cnic" value="${esc(m.cnic)}"></td>
+        <td><input data-m="cnicUrl" value="${esc(m.cnicUrl)}" placeholder="Drive link"></td>
+        <td style="width:40px"><button type="button" class="icon-btn" data-m-del title="Remove player">✕</button></td>
+      </tr>`;
+    }
+    async function openEditor(regId) {
+      if (!settings) await loadSettings(true);
+      const r = regs.find(x => x.regId === regId);
+      if (!r) return;
+      const isTeam = r.type === 'Team';
+      editing = { reg: JSON.parse(JSON.stringify(r)), isTeam };
+      $('editTitle').textContent = 'EDIT ' + r.regId;
+      const cats = [...new Set(((settings && settings.games) || []).map(g => g.category).concat(regs.map(x => x.category)))].filter(Boolean);
+      $('editBody').innerHTML = `
+        <datalist id="editCats">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+        <datalist id="editTiers"><option value="Early Bird Discount 🐦"><option value="Regular Fee"><option value="Waived"><option value="Custom"></datalist>
+        <div class="section-title">Event</div>
+        <div class="form-grid">
+          ${fld('e_game', 'Game', r.game, { options: gameOptionsFor(r), hint: 'Changing the game fills in its category, format and fees' })}
+          ${fld('e_category', 'Category', r.category, { list: 'editCats' })}
+          ${fld('e_format', 'Format', r.format, { options: isTeam ? ['Team', 'Doubles'] : ['Individual'] })}
+          ${fld('e_ageCategory', 'Age group', r.ageCategory, { options: AGE_OPTS })}
+          ${fld('e_gender', 'Gender', r.gender, { options: ['Boys', 'Girls'] })}
+        </div>
+        <div class="section-title">${isTeam ? 'Team & captain contact' : 'Participant'}</div>
+        <div class="form-grid">
+          ${isTeam ? fld('e_teamName', 'Team name', r.teamName) : fld('e_name', 'Full name', r.name)}
+          ${fld('e_school', 'School / institution', r.school)}
+          ${isTeam ? fld('e_chaperone', 'Chaperone / coach', r.chaperone) : fld('e_dob', 'Date of birth / age', r.dob)}
+          ${fld('e_phone', 'Phone / WhatsApp', r.phone)}
+          ${fld('e_email', 'Email', r.email, { type: 'email' })}
+          ${isTeam ? '' : fld('e_cnic', 'CNIC / B-Form', r.cnic)}
+          ${isTeam ? '' : fld('e_cnicUrl', 'ID photo link', r.cnicUrl)}
+        </div>
+        ${isTeam ? `<div class="section-title">Squad (first row is the captain)</div>
+          <div style="overflow-x:auto"><table class="rtable"><thead><tr><th>Role</th><th>Name</th><th>DOB / age</th><th>CNIC</th><th>ID photo link</th><th></th></tr></thead>
+          <tbody id="e_roster">${r.members.map(rosterRowHtml).join('')}</tbody></table></div>
+          <button type="button" class="btn-light" id="e_addPlayer" style="margin-top:6px">+ Add player</button>` : ''}
+        <div class="section-title">Payment</div>
+        <div class="form-grid">
+          ${fld('e_feePaid', 'Fee paid (Rs.)', r.feePaid, { type: 'number' })}
+          ${fld('e_tier', 'Pricing', r.tier, { list: 'editTiers' })}
+          ${fld('e_earlyFee', 'Early-bird fee (Rs.)', r.earlyFee, { type: 'number' })}
+          ${fld('e_regularFee', 'Regular fee (Rs.)', r.regularFee, { type: 'number' })}
+          ${fld('e_paymentUrl', 'Payment proof link', r.paymentUrl)}
+          ${fld('e_emailSent', 'Confirmation email sent', r.emailSent === 'Yes' ? 'Yes' : 'No', { options: ['Yes', 'No'] })}
+        </div>`;
+      $('editMsg').className = 'form-msg'; $('editMsg').textContent = '';
+      $('editModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+
+      $('editBody').querySelectorAll('.f input, .f select').forEach(el => {
+        el.addEventListener('input', () => el.closest('.f').classList.toggle('changed', el.value !== el.closest('.f').dataset.orig.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")));
+        el.addEventListener('change', () => el.dispatchEvent(new Event('input')));
+      });
+      $('e_game').addEventListener('change', () => {
+        const g = ((settings && settings.games) || []).find(x => x.game === $('e_game').value);
+        if (!g) return;
+        const set = (id, v) => { const el = $(id); if (el) { el.value = v; el.dispatchEvent(new Event('input')); } };
+        set('e_category', g.category);
+        if (isTeam && ['Team', 'Doubles'].includes(g.format)) set('e_format', g.format);
+        set('e_earlyFee', g.earlyFee); set('e_regularFee', g.regularFee);
+        set('e_feePaid', /early/i.test($('e_tier').value) ? g.earlyFee : g.regularFee);
+        $('editMsg').className = 'form-msg'; $('editMsg').textContent = `Fees filled in from ${g.game}. Check "Fee paid" against the payment proof.`;
+      });
+      if (isTeam) {
+        $('e_roster').addEventListener('input', (e) => e.target.closest('tr').classList.add('changed'));
+        $('e_roster').addEventListener('click', (e) => {
+          if (!e.target.closest('[data-m-del]')) return;
+          if ($('e_roster').children.length <= 1) { toast('A team needs at least one player', true); return; }
+          e.target.closest('tr').remove();
+        });
+        $('e_addPlayer').addEventListener('click', () => {
+          const n = $('e_roster').children.length;
+          $('e_roster').insertAdjacentHTML('beforeend', rosterRowHtml({ role: 'Player #' + (n + 1), name: '', dob: '', cnic: '', cnicUrl: '' }, n));
+          const row = $('e_roster').lastElementChild; row.classList.add('changed'); row.querySelector('[data-m="name"]').focus();
+        });
+      }
+      setTimeout(() => $('e_game').focus(), 50);
+    }
+
+    function closeEditor(force) {
+      if (!force && editorChanges().count && !confirm('Discard your changes?')) return;
+      $('editModal').classList.add('hidden');
+      document.body.style.overflow = '';
+      editing = null;
+    }
+    function editorChanges() {
+      const r = editing.reg;
+      const changes = {}, original = {};
+      const fields = ['game', 'category', 'format', 'ageCategory', 'gender', 'school', 'phone', 'email', 'feePaid', 'tier', 'earlyFee', 'regularFee', 'paymentUrl', 'emailSent']
+        .concat(editing.isTeam ? ['teamName', 'chaperone'] : ['name', 'dob', 'cnic', 'cnicUrl']);
+      fields.forEach(f => {
+        const el = $('e_' + f); if (!el) return;
+        let v = el.value.trim();
+        let o = f === 'emailSent' ? (r.emailSent === 'Yes' ? 'Yes' : 'No') : r[f];
+        if (['feePaid', 'earlyFee', 'regularFee'].includes(f)) { v = Number(v); o = Number(o); }
+        if (String(v) !== String(o === undefined || o === null ? '' : o).trim()) { changes[f] = v; original[f] = r[f]; }
+      });
+      if (editing.isTeam) {
+        const members = [...$('e_roster').children].map(tr => ({
+          role: tr.querySelector('[data-m="role"]').value.trim(), name: tr.querySelector('[data-m="name"]').value.trim(),
+          dob: tr.querySelector('[data-m="dob"]').value.trim(), cnic: tr.querySelector('[data-m="cnic"]').value.trim(),
+          cnicUrl: tr.querySelector('[data-m="cnicUrl"]').value.trim()
+        }));
+        const key = (arr) => JSON.stringify(arr.map(m => [m.role || '', m.name || '', m.dob || '', m.cnic || '', m.cnicUrl || '']));
+        if (key(members) !== key(r.members)) { changes.members = members; original.members = r.members; }
+      }
+      return { changes, original, count: Object.keys(changes).length };
+    }
+    $('editClose').addEventListener('click', () => closeEditor());
+    $('editCancel').addEventListener('click', () => closeEditor());
+    $('editModal').addEventListener('click', (e) => { if (e.target.id === 'editModal') closeEditor(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && editing && $('lightbox').classList.contains('hidden')) closeEditor(); });
+    $('editSave').addEventListener('click', async () => {
+      const { changes, original, count } = editorChanges();
+      if (!count) { $('editMsg').className = 'form-msg'; $('editMsg').textContent = 'No changes to save.'; return; }
+      if (changes.members && changes.members.some(m => !m.name)) { $('editMsg').className = 'form-msg err'; $('editMsg').textContent = 'Every player needs a name (or remove the empty row).'; return; }
+      const regId = editing.reg.regId;
+      $('editSave').disabled = true; $('editMsg').className = 'form-msg'; $('editMsg').textContent = 'Saving…';
+      try {
+        const res = await api('adminEditRegistration', { regId, changes, original });
+        const i = regs.findIndex(x => x.regId === regId);
+        if (i !== -1) regs[i] = res.registration;
+        closeEditor(true);
+        buildFilterOptions(); applyFilters(false);
+        toast(`Saved ${count} change(s) to ${regId}`);
+      } catch (err) {
+        if (err.handled) return;
+        $('editMsg').className = 'form-msg err'; $('editMsg').textContent = err.message;
+        if (/changed by someone else/.test(err.message)) loadData(true);
+      } finally { $('editSave').disabled = false; }
+    });
 
     // ── CSV export ──
     $('exportBtn').addEventListener('click', () => {

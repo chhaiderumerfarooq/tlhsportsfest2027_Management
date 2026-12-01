@@ -13,6 +13,7 @@ In the registration Google Sheet, open the **Users** tab and add a row:
 
 - **Password:** type it in plain text and give it to the person. It is replaced with an encrypted hash right away, so it can't be read back. To reset a password, type a new one over the hash.
 - **Role:**
+  - `Super Admin`: everything below, plus **edit any registration detail** (✎ Edit details on each card) and the **⚙ Event Settings** tab (event name, open/close, deadlines, bank details, and the full games list)
   - `Admin`: review registrations and see the Activity Log
   - `Verifier`: review registrations
   - `Viewer`: read-only
